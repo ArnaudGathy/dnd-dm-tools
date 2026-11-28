@@ -4375,4 +4375,61 @@ export const localCreatures: Record<string, Creature> = {
     ],
     legendaryActionsSlots: "3",
   },
+  "hatchling-silver-dragon": {
+    name: "Dragonnet d'argent",
+    id: "_hatchling-silver-dragon",
+    type: "Dragon",
+    size: "Medium",
+    alignment: "Lawful Good",
+    armorClass: 16,
+    hitPoints: "39 (6d8 + 12)",
+    speed: { walk: "9 m", fly: "12 m" },
+    challengeRating: 2,
+    abilities: {
+      strength: 17,
+      dexterity: 10,
+      constitution: 15,
+      intelligence: 12,
+      wisdom: 11,
+      charisma: 15,
+    },
+    savingThrows: { dexterity: "+2", wisdom: "+2" },
+    skills: { perception: "+4", stealth: "+2" },
+    immunities: ["cold"],
+    languages: ["Common", "Draconic"],
+    senses: {
+      blindSight: "3 m",
+      darkvision: "18 m",
+      passivePerception: 14,
+    },
+    actions: [
+      {
+        name: "Attaques multiples",
+        description: "1x morsure + 1x bond",
+      },
+      {
+        name: "Morsure",
+        type: "Melee",
+        modifier: "+5",
+        reach: "1.5 m",
+        hit: "8 (1d10 + 3) dégâts perçants.",
+      },
+      {
+        name: "Bond",
+        type: "Melee",
+        modifier: "+5",
+        reach: "1.5 m",
+        hit: "7 (1d8 + 3) dégâts tranchants. Cible de taille M ou moins : au sol.",
+      },
+      {
+        name: "Souffle glacial (1/jour)",
+        description: "Cône de 3 cases. JdS CON 12 : 18 (4d8) froid (moitié si réussi).",
+      },
+      {
+        name: "Souffle paralysant (1/jour)",
+        description:
+          "Cône de 3 cases. JdS CON 12. 1er échec : incapacité jusqu'à la fin de son prochain tour, puis relance. 2e échec : paralysé, relance en fin de chaque tour (fin si réussi). Réussite auto après 1 min.",
+      },
+    ],
+  },
 };
