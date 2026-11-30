@@ -84,6 +84,14 @@ function SpellcastingPanel({
 
   const hasSlots = spellSlots !== undefined && baseSlots.length > 0;
   const slotEntries = hasSlots ? entries(allSlots) : [];
+  // Pact magic: a warlock only owns slots of its highest level, and every spell
+  // of that level or lower is cast with one of them (upcast automatically).
+  const pactSlotLevel =
+    character.className === Classes.WARLOCK
+      ? Math.max(0, ...Object.keys(allSlots ?? {}).map(Number))
+      : 0;
+  const getCastSlotLevel = (spellLevel: number) =>
+    pactSlotLevel > 0 && spellLevel > 0 && spellLevel <= pactSlotLevel ? pactSlotLevel : spellLevel;
 
   const preparedSpells = character.spellsOnCharacters
     .filter(
@@ -243,7 +251,8 @@ function SpellcastingPanel({
             <ul className="mt-1 flex flex-col">
               {visibleSpells.map(({ spell, hasLongRestCast }) => {
                 const level = spell.level;
-                const availableSlots = level > 0 ? (spellSlots?.[level] ?? 0) : 0;
+                const slotLevel = getCastSlotLevel(level);
+                const availableSlots = level > 0 ? (spellSlots?.[slotLevel] ?? 0) : 0;
                 const canCast = level > 0 && hasSlots && availableSlots > 0;
                 const isFreeCastAvailable = hasLongRestCast && !usedFreeCasts.includes(spell.id);
 
@@ -288,9 +297,9 @@ function SpellcastingPanel({
                         variant="ghost"
                         size="icon"
                         className="size-7 shrink-0 text-sky-400 hover:bg-sky-500/15 hover:text-sky-300"
-                        title={`Lancer (dépense un emplacement niv. ${level})`}
+                        title={`Lancer (dépense un emplacement niv. ${slotLevel})`}
                         disabled={!canCast}
-                        onClick={() => removeSlot(level)}
+                        onClick={() => removeSlot(slotLevel)}
                       >
                         <WandSparkles />
                       </Button>
