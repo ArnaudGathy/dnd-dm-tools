@@ -6,6 +6,7 @@ import { RichText } from "@/components/statblocks/richText";
 import SpellHeader from "@/app/(with-nav)/spells/[id]/SpellHeader";
 import SpellCasting from "@/app/(with-nav)/spells/[id]/SpellCasting";
 import SpellDetails from "@/app/(with-nav)/spells/[id]/SpellDetails";
+import { SPELL_BOOK_MAP } from "@/constants/maps";
 
 export const SpellDescription = async ({ spell }: { spell: APISpell }) => {
   if (!spell.index) {
@@ -65,6 +66,14 @@ export const SpellDescription = async ({ spell }: { spell: APISpell }) => {
                 <span className="font-medium uppercase tracking-wide">Classes</span>
                 {" · "}
                 {spell.classes.map((c) => c.name).join(" · ")}
+              </span>
+            )}
+
+            {spellFromApp?.book && (
+              <span className="mb-1">
+                <span className="font-medium uppercase tracking-wide">Source</span>
+                {" · "}
+                {SPELL_BOOK_MAP[spellFromApp.book]}
               </span>
             )}
 

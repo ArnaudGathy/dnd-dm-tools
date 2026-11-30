@@ -22,8 +22,13 @@ import { Sparkle, MessageCircleMore, ChevronDown, X } from "lucide-react";
 import { entries } from "remeda";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useDebouncedCallback } from "use-debounce";
-import { Classes, SpellAction } from "@prisma/client";
-import { CLASS_MAP, CLASS_SPELL_PROGRESSION_MAP, SPELL_SCHOOLS } from "@/constants/maps";
+import { Classes, SpellAction, SpellBook } from "@prisma/client";
+import {
+  CLASS_MAP,
+  CLASS_SPELL_PROGRESSION_MAP,
+  SPELL_BOOK_MAP,
+  SPELL_SCHOOLS,
+} from "@/constants/maps";
 import { SPELLS_GROUP_BY } from "@/lib/api/spells";
 import { useState } from "react";
 
@@ -73,7 +78,16 @@ export default function SpellsListFilters() {
 
   // Every filterable param — cleared together by "Tout effacer". The grouping
   // (groupBy) is presentation, not a filter, so it's intentionally preserved.
-  const FILTER_KEYS = ["search", "level", "school", "class", "ritual", "concentration", "action"];
+  const FILTER_KEYS = [
+    "search",
+    "level",
+    "school",
+    "class",
+    "book",
+    "ritual",
+    "concentration",
+    "action",
+  ];
   const hasActiveFilters = FILTER_KEYS.some((key) => searchParams.get(key));
   // Bumped on clear so the uncontrolled (defaultValue) SearchField remounts empty.
   const [clearNonce, setClearNonce] = useState(0);
@@ -104,6 +118,16 @@ export default function SpellsListFilters() {
       : selectedSchools.length === 1
         ? selectedSchools[0]
         : `${selectedSchools.length} écoles`;
+
+  const selectedBooks = (searchParams.get("book")?.split(",").filter(Boolean) ?? []).filter(
+    (b): b is SpellBook => b in SPELL_BOOK_MAP,
+  );
+  const bookLabel =
+    selectedBooks.length === 0
+      ? "Toutes les sources"
+      : selectedBooks.length === 1
+        ? SPELL_BOOK_MAP[selectedBooks[0]]
+        : `${selectedBooks.length} sources`;
 
   return (
     <div className="flex flex-col gap-3">
@@ -191,6 +215,28 @@ export default function SpellsListFilters() {
             </SelectGroup>
           </SelectContent>
         </Select>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="w-auto justify-between gap-2 font-normal">
+              {bookLabel}
+              <ChevronDown className="size-4 opacity-50" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {(Object.keys(SPELL_BOOK_MAP) as SpellBook[]).map((book) => (
+              <DropdownMenuCheckboxItem
+                key={book}
+                checked={isInParam("book", book)}
+                // Keep the menu open so several sources can be picked in one go.
+                onSelect={(event) => event.preventDefault()}
+                onCheckedChange={() => toggleInParam("book", book)}
+              >
+                {SPELL_BOOK_MAP[book]}
+              </DropdownMenuCheckboxItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
 
         <div className="sm:block mx-1 hidden h-6 w-px self-center bg-border" />
 

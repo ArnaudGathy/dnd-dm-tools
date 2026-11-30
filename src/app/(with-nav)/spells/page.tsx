@@ -5,7 +5,7 @@ import { compareLocale } from "@/utils/sort";
 import { getSessionData } from "@/lib/utils";
 import { getAllFilteredCharacters, getFilteredCharactersByOwner } from "@/lib/api/characters";
 import { SPELL_SCHOOLS } from "@/constants/maps";
-import { Classes, SpellAction } from "@prisma/client";
+import { Classes, SpellAction, SpellBook } from "@prisma/client";
 import SpellsListFilters from "./SpellsListFilters";
 import SpellPicker, { PickerCharacter } from "./SpellPicker";
 
@@ -21,6 +21,7 @@ export default async function AllSpellsList({
     school?: string;
     search?: string;
     class?: string;
+    book?: string;
   }>;
 }) {
   const {
@@ -32,6 +33,7 @@ export default async function AllSpellsList({
     school: schoolParam,
     search,
     class: classParam,
+    book: bookParam,
   } = await searchParams;
   const ritualOnly = ritual === "true";
   const concentrationOnly = concentration === "true";
@@ -48,6 +50,9 @@ export default async function AllSpellsList({
     classParam && (Object.values(Classes) as string[]).includes(classParam)
       ? (classParam as Classes)
       : undefined;
+  const books = (bookParam ? bookParam.split(",") : []).filter((b): b is SpellBook =>
+    (Object.values(SpellBook) as string[]).includes(b),
+  );
   const spells = await getAllSpells({
     groupBy,
     ritualOnly,
@@ -57,6 +62,7 @@ export default async function AllSpellsList({
     schools,
     search,
     spellClass,
+    books,
   });
 
   const isGrouped = groupBy !== SPELLS_GROUP_BY.NONE;

@@ -12,6 +12,7 @@ import {
   PartyId,
   Races,
   Skills,
+  SpellBook,
   Subclasses,
   WeaponDamageDices,
   WeaponDamageType,
@@ -882,6 +883,12 @@ export const SPELL_SCHOOLS = [
   "Nécromancie",
   "Transmutation",
 ] as const;
+
+// French label of the rulebook a spell comes from (Spell.book).
+export const SPELL_BOOK_MAP: Record<SpellBook, string> = {
+  [SpellBook.PHB_2024]: "Manuel du joueur 2024",
+  [SpellBook.FORGOTTEN_REALMS]: "Les Royaumes Oubliés",
+};
 
 export const SKILL_ABILITY_MAP: { [key in Skills]: AbilityNameType } = {
   [Skills.ATHLETICS]: "strength",

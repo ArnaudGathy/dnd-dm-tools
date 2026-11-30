@@ -449,6 +449,8 @@ model Spell {
   actionType         SpellAction?
   school             String?
   classes            Classes[]
+  // Rulebook the spell comes from (filter + shown on the details page).
+  book               SpellBook            @default(PHB_2024)
   // Full APISpell payload used to render the details page; null until fetched
   // from AideDD. Acts as the render cache (replaces the old CachedSpell table).
   data               Json?
@@ -490,6 +492,11 @@ model CreaturesOnCharacters {
   isFavorite  Boolean   @default(false)
 
   @@id([creatureId, characterId])
+}
+
+enum SpellBook {
+  PHB_2024
+  FORGOTTEN_REALMS
 }
 
 enum SpellAction {

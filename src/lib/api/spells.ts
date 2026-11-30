@@ -1,6 +1,6 @@
 import prisma from "@/lib/prisma";
 import { groupBy as groupByRemeda, prop, uniqueBy } from "remeda";
-import { Spell, Classes, SpellAction, SpellsOnCharacters } from "@prisma/client";
+import { Spell, Classes, SpellAction, SpellBook, SpellsOnCharacters } from "@prisma/client";
 import { getMaxCastableSpellLevel, isPreparedListClass } from "@/utils/stats/spells";
 
 export enum SPELLS_GROUP_BY {
@@ -96,6 +96,7 @@ export const getAllSpells = async ({
   schools,
   search,
   spellClass,
+  books,
 }: {
   groupBy?: SPELLS_GROUP_BY;
   ritualOnly?: boolean;
@@ -105,6 +106,7 @@ export const getAllSpells = async ({
   schools?: string[];
   search?: string;
   spellClass?: Classes;
+  books?: SpellBook[];
 } = {}) => {
   const spells = (
     await prisma.spell.findMany({
@@ -116,6 +118,7 @@ export const getAllSpells = async ({
         ...(schools && schools.length > 0 ? { school: { in: schools } } : {}),
         ...(search ? { name: { contains: search, mode: "insensitive" } } : {}),
         ...(spellClass ? { classes: { has: spellClass } } : {}),
+        ...(books && books.length > 0 ? { book: { in: books } } : {}),
       },
       // Exclude the heavy `data` payload — the list only needs these columns.
       select: {
