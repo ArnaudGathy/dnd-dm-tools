@@ -74,6 +74,14 @@ const ressourceNames = [
   "warriorOfTheGods",
   "zealousPresence",
   "rageOfTheGods",
+  "magicalCunning",
+  "stepsOfTheFey",
+  "beguilingDefenses",
+  "healingLight",
+  "searingVengeance",
+  "darkOnesOwnLuck",
+  "hurlThroughHell",
+  "clairvoyantCombatant",
 ] as const;
 export type RessourceName = (typeof ressourceNames)[number];
 
@@ -279,6 +287,38 @@ const initialValues: RessourceStorage = {
       ...initialRessource,
       theme: "yellow",
     },
+    magicalCunning: {
+      ...initialRessource,
+      theme: "purple",
+    },
+    stepsOfTheFey: {
+      ...initialRessource,
+      theme: "lime",
+    },
+    beguilingDefenses: {
+      ...initialRessource,
+      theme: "pink",
+    },
+    healingLight: {
+      ...initialRessource,
+      theme: "yellow",
+    },
+    searingVengeance: {
+      ...initialRessource,
+      theme: "amber",
+    },
+    darkOnesOwnLuck: {
+      ...initialRessource,
+      theme: "rose",
+    },
+    hurlThroughHell: {
+      ...initialRessource,
+      theme: "red",
+    },
+    clairvoyantCombatant: {
+      ...initialRessource,
+      theme: "teal",
+    },
   },
 };
 
@@ -297,6 +337,8 @@ export const useRessourceStorage = (character: CharacterById) => {
     focusPoints: "all",
     warPriest: "all",
     superiorityDice: "all",
+    /* Warlock (Great Old One) */
+    clairvoyantCombatant: "all",
     /* Bardic inspiration only comes back on a short rest from level 5 */
     bardicInspiration: character.level >= 5 ? "all" : undefined,
 

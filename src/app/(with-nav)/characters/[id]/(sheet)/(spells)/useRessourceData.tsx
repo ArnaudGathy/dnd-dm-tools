@@ -41,6 +41,14 @@ import {
   HeartPulse,
   Megaphone,
   Sun,
+  WandSparkles,
+  Footprints,
+  ShieldHalf,
+  SunMedium,
+  Zap,
+  Dices,
+  FlameKindling,
+  ScanEye,
 } from "lucide-react";
 import { Classes, Races, Subclasses } from "@prisma/client";
 import {
@@ -486,6 +494,92 @@ export default function useRessourceData({ character }: { character: CharacterBy
         character.level >= 14,
     },
   ];
+  const warlock: RessourceDefinition[] = [
+    {
+      /* Regain up to half the max pact slots (round up), once per long rest */
+      name: "Astuce magique",
+      icon: <WandSparkles />,
+      ressourceName: "magicalCunning",
+      total: 1,
+      condition: character.className === Classes.WARLOCK && character.level >= 2,
+    },
+    {
+      /* Free Misty Step casts */
+      name: "Pas féeriques",
+      icon: <Footprints />,
+      ressourceName: "stepsOfTheFey",
+      total: Math.max(1, getModifier(character.charisma)),
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.THE_ARCHFEY &&
+        character.level >= 3,
+    },
+    {
+      /* Can also be restored by expending a pact slot */
+      name: "Défenses envoûtantes",
+      icon: <ShieldHalf />,
+      ressourceName: "beguilingDefenses",
+      total: 1,
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.THE_ARCHFEY &&
+        character.level >= 10,
+    },
+    {
+      /* Pool of d6 */
+      name: "Lumière guérisseuse",
+      icon: <SunMedium />,
+      ressourceName: "healingLight",
+      total: character.level + 1,
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.THE_CELESTIAL &&
+        character.level >= 3,
+    },
+    {
+      name: "Vengeance ardente",
+      icon: <Zap />,
+      ressourceName: "searingVengeance",
+      total: 1,
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.THE_CELESTIAL &&
+        character.level >= 14,
+    },
+    {
+      /* +1d10 to an ability check or saving throw */
+      name: "Chance du Ténébreux",
+      icon: <Dices />,
+      ressourceName: "darkOnesOwnLuck",
+      total: Math.max(1, getModifier(character.charisma)),
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.THE_FIEND &&
+        character.level >= 6,
+    },
+    {
+      /* Can also be restored by expending a pact slot */
+      name: "Traversée des Enfers",
+      icon: <FlameKindling />,
+      ressourceName: "hurlThroughHell",
+      total: 1,
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.THE_FIEND &&
+        character.level >= 14,
+    },
+    {
+      /* Short or long rest; can also be restored by expending a pact slot */
+      name: "Combattant clairvoyant",
+      icon: <ScanEye />,
+      ressourceName: "clairvoyantCombatant",
+      total: 1,
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.THE_GREAT_OLD_ONE &&
+        character.level >= 6,
+    },
+  ];
 
   const buildRessourceArray = (ressources: RessourceDefinition[]) => {
     return reduce(
@@ -527,6 +621,7 @@ export default function useRessourceData({ character }: { character: CharacterBy
       ...paladin,
       ...bard,
       ...barbarian,
+      ...warlock,
     ]),
     ({ useRessource }) => useRessource[0].order,
   );
