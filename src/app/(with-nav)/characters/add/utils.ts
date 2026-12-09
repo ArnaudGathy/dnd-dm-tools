@@ -105,6 +105,98 @@ export const magicItemFormSchema = z.object({
 });
 export type MagicItemFormSchema = z.infer<typeof magicItemFormSchema>;
 
+/** One armor as edited in a form (full character form or quick-edit dialog). */
+export const armorFormSchema = z
+  .object({
+    type: z.nativeEnum(ArmorType),
+    name: formRequiredString,
+    AC: minMax(2, 20),
+    extraEffects: z.string().optional(),
+    strengthRequirement: optionalNumberStringNotZero,
+    isEquipped: z.boolean(),
+    isProficient: z.boolean(),
+    stealthDisadvantage: z.boolean(),
+  })
+  .refine((armor) => armor.type !== ArmorType.HEAVY || !!armor.strengthRequirement, {
+    message: "Requis pour une armure lourde",
+    path: ["strengthRequirement"],
+  });
+
+export type ArmorFormValues = z.infer<typeof armorFormSchema>;
+
+/** One weapon as edited in a form (full character form or quick-edit dialog). */
+export const weaponFormSchema = z
+  .object({
+    // DB id of an existing weapon (edit mode): lets the update match rows by
+    // identity rather than by position, so reordering never moves damages.
+    weaponId: z.number().int().optional(),
+    name: formRequiredString,
+    type: z.nativeEnum(WeaponType),
+    isProficient: z.boolean(),
+    abilityModifier: z.nativeEnum(Abilities),
+    attackBonus: z
+      .string()
+      .refine((val) => val === "" || /^-?\d+$/.test(val), {
+        message: "Doit être un nombre entier",
+      })
+      .optional(),
+    reach: optionalNumberStringNotZero,
+    range: optionalNumberStringNotZero,
+    longRange: optionalNumberStringNotZero,
+    ammunitionType: z.nativeEnum(AmmunitionType).optional(),
+    ammunitionCount: optionalNumberStringNotZero,
+    extraEffects: z.string().optional(),
+    damages: z
+      .array(
+        z.object({
+          isBaseDamage: z.boolean(),
+          type: z.nativeEnum(WeaponDamageType),
+          dice: z.nativeEnum(WeaponDamageDices),
+          numberOfDices: minMax(1),
+          flatBonus: z
+            .string()
+            .refine((val) => val === "" || /^-?\d+$/.test(val), {
+              message: "Doit être un nombre entier",
+            })
+            .optional(),
+        }),
+      )
+      .nonempty(),
+  })
+  .refine(
+    (weapon) =>
+      (weapon.type !== WeaponType.MELEE && weapon.type !== WeaponType.THROWN) || weapon.reach,
+    {
+      message: "Requise pour une arme de mêlée ou de lancer",
+      path: ["reach"],
+    },
+  )
+  .refine(
+    (weapon) =>
+      (weapon.type !== WeaponType.RANGED && weapon.type !== WeaponType.THROWN) || weapon.range,
+    {
+      message: "Requise pour une arme à distance ou de lancer",
+      path: ["range"],
+    },
+  )
+  .refine(
+    (weapon) =>
+      (weapon.type !== WeaponType.RANGED && weapon.type !== WeaponType.THROWN) || weapon.longRange,
+    {
+      message: "Requise pour une arme à distance ou de lancer",
+      path: ["longRange"],
+    },
+  )
+  .refine((weapon) => weapon.type !== WeaponType.RANGED || weapon.ammunitionType, {
+    message: "Requis pour une arme à distance",
+    path: ["ammunitionType"],
+  })
+  .refine((weapon) => weapon.type !== WeaponType.RANGED || weapon.ammunitionCount, {
+    message: "Requise pour une arme à distance",
+    path: ["ammunitionCount"],
+  });
+
+export type WeaponFormValues = z.infer<typeof weaponFormSchema>;
 const signUpFormBaseSchema = z.object({
   campaign: z.nativeEnum(CampaignId),
   party: z.nativeEnum(PartyId),
@@ -188,96 +280,8 @@ const signUpFormBaseSchema = z.object({
       quantity: minMax(0),
     }),
   ),
-  armors: z.array(
-    z
-      .object({
-        type: z.nativeEnum(ArmorType),
-        name: formRequiredString,
-        AC: minMax(2, 20),
-        extraEffects: z.string().optional(),
-        strengthRequirement: optionalNumberStringNotZero,
-        isEquipped: z.boolean(),
-        isProficient: z.boolean(),
-        stealthDisadvantage: z.boolean(),
-      })
-      .refine((armor) => armor.type !== ArmorType.HEAVY || !!armor.strengthRequirement, {
-        message: "Requis pour une armure lourde",
-        path: ["strengthRequirement"],
-      }),
-  ),
-  weapons: z.array(
-    z
-      .object({
-        // DB id of an existing weapon (edit mode): lets the update match rows by
-        // identity rather than by position, so reordering never moves damages.
-        weaponId: z.number().int().optional(),
-        name: formRequiredString,
-        type: z.nativeEnum(WeaponType),
-        isProficient: z.boolean(),
-        abilityModifier: z.nativeEnum(Abilities),
-        attackBonus: z
-          .string()
-          .refine((val) => val === "" || /^\d+$/.test(val), {
-            message: "Doit être un nombre entier",
-          })
-          .optional(),
-        reach: optionalNumberStringNotZero,
-        range: optionalNumberStringNotZero,
-        longRange: optionalNumberStringNotZero,
-        ammunitionType: z.nativeEnum(AmmunitionType).optional(),
-        ammunitionCount: optionalNumberStringNotZero,
-        extraEffects: z.string().optional(),
-        damages: z
-          .array(
-            z.object({
-              isBaseDamage: z.boolean(),
-              type: z.nativeEnum(WeaponDamageType),
-              dice: z.nativeEnum(WeaponDamageDices),
-              numberOfDices: minMax(1),
-              flatBonus: z
-                .string()
-                .refine((val) => val === "" || /^\d+$/.test(val), {
-                  message: "Doit être un nombre entier",
-                })
-                .optional(),
-            }),
-          )
-          .nonempty(),
-      })
-      .refine(
-        (weapon) =>
-          (weapon.type !== WeaponType.MELEE && weapon.type !== WeaponType.THROWN) || weapon.reach,
-        {
-          message: "Requise pour une arme de mêlée ou de lancer",
-          path: ["reach"],
-        },
-      )
-      .refine(
-        (weapon) =>
-          (weapon.type !== WeaponType.RANGED && weapon.type !== WeaponType.THROWN) || weapon.range,
-        {
-          message: "Requise pour une arme à distance ou de lancer",
-          path: ["range"],
-        },
-      )
-      .refine(
-        (weapon) =>
-          (weapon.type !== WeaponType.RANGED && weapon.type !== WeaponType.THROWN) ||
-          weapon.longRange,
-        {
-          message: "Requise pour une arme à distance ou de lancer",
-          path: ["longRange"],
-        },
-      )
-      .refine((weapon) => weapon.type !== WeaponType.RANGED || weapon.ammunitionType, {
-        message: "Requis pour une arme à distance",
-        path: ["ammunitionType"],
-      })
-      .refine((weapon) => weapon.type !== WeaponType.RANGED || weapon.ammunitionCount, {
-        message: "Requise pour une arme à distance",
-        path: ["ammunitionCount"],
-      }),
-  ),
+  armors: z.array(armorFormSchema),
+  weapons: z.array(weaponFormSchema),
 });
 
 export const signUpFormSchema = signUpFormBaseSchema.superRefine((data, ctx) => {
@@ -410,6 +414,82 @@ export const backendMagicItemSchema = z.object({
   rarity: z.nativeEnum(MagicItemRarity),
   isAttuned: z.boolean(),
 });
+export const backendArmorSchema = z
+  .object({
+    type: z.nativeEnum(ArmorType),
+    name: backendRequiredString,
+    AC: backendStringToNumber.min(2).max(20),
+    extraEffects: z.string().optional(),
+    strengthRequirement: backendStringToNumber.optional(),
+    isEquipped: z.boolean(),
+    isProficient: z.boolean(),
+    stealthDisadvantage: z.boolean(),
+  })
+  .refine((armor) => armor.type !== ArmorType.HEAVY || !!armor.strengthRequirement, {
+    message: "Requis",
+    path: ["strengthRequirement"],
+  });
+
+export const backendWeaponSchema = z
+  .object({
+    weaponId: z.number().int().optional(),
+    name: backendRequiredString,
+    type: z.nativeEnum(WeaponType),
+    isProficient: z.boolean(),
+    abilityModifier: z.nativeEnum(Abilities),
+    attackBonus: backendStringToNumber.optional(),
+    reach: backendStringToNumber.optional().transform((reach) => (reach ? reach * 5 : undefined)),
+    range: backendStringToNumber.optional().transform((range) => (range ? range * 5 : undefined)),
+    longRange: backendStringToNumber
+      .optional()
+      .transform((longRange) => (longRange ? longRange * 5 : undefined)),
+    ammunitionType: z.nativeEnum(AmmunitionType).optional(),
+    ammunitionCount: backendStringToNumber.optional(),
+    extraEffects: z.string().optional(),
+    damages: z
+      .array(
+        z.object({
+          isBaseDamage: z.boolean(),
+          type: z.nativeEnum(WeaponDamageType),
+          dice: z.nativeEnum(WeaponDamageDices),
+          numberOfDices: backendStringToNumber.min(1),
+          flatBonus: backendStringToNumber.optional(),
+        }),
+      )
+      .nonempty(),
+  })
+  .refine(
+    (weapon) =>
+      (weapon.type !== WeaponType.MELEE && weapon.type !== WeaponType.THROWN) || weapon.reach,
+    {
+      message: "Requis",
+      path: ["reach"],
+    },
+  )
+  .refine(
+    (weapon) =>
+      (weapon.type !== WeaponType.RANGED && weapon.type !== WeaponType.THROWN) || weapon.range,
+    {
+      message: "Requis",
+      path: ["range"],
+    },
+  )
+  .refine(
+    (weapon) =>
+      (weapon.type !== WeaponType.RANGED && weapon.type !== WeaponType.THROWN) || weapon.longRange,
+    {
+      message: "Requis",
+      path: ["longRange"],
+    },
+  )
+  .refine((weapon) => weapon.type !== WeaponType.RANGED || weapon.ammunitionType, {
+    message: "Requis",
+    path: ["ammunitionType"],
+  })
+  .refine((weapon) => weapon.type !== WeaponType.RANGED || weapon.ammunitionCount, {
+    message: "Requis",
+    path: ["ammunitionCount"],
+  });
 export const backendCharacterSchema = z.object({
   owner: backendRequiredString,
   campaign: z.nativeEnum(CampaignId),
@@ -479,91 +559,48 @@ export const backendCharacterSchema = z.object({
       quantity: backendStringToNumber.min(0),
     }),
   ),
-  armors: z.array(
-    z
-      .object({
-        type: z.nativeEnum(ArmorType),
-        name: backendRequiredString,
-        AC: backendStringToNumber.min(2).max(20),
-        extraEffects: z.string().optional(),
-        strengthRequirement: backendStringToNumber.optional(),
-        isEquipped: z.boolean(),
-        isProficient: z.boolean(),
-        stealthDisadvantage: z.boolean(),
-      })
-      .refine((armor) => armor.type !== ArmorType.HEAVY || !!armor.strengthRequirement, {
-        message: "Requis",
-        path: ["strengthRequirement"],
-      }),
-  ),
-  weapons: z.array(
-    z
-      .object({
-        weaponId: z.number().int().optional(),
-        name: backendRequiredString,
-        type: z.nativeEnum(WeaponType),
-        isProficient: z.boolean(),
-        abilityModifier: z.nativeEnum(Abilities),
-        attackBonus: backendStringToNumber.optional(),
-        reach: backendStringToNumber
-          .optional()
-          .transform((reach) => (reach ? reach * 5 : undefined)),
-        range: backendStringToNumber
-          .optional()
-          .transform((range) => (range ? range * 5 : undefined)),
-        longRange: backendStringToNumber
-          .optional()
-          .transform((longRange) => (longRange ? longRange * 5 : undefined)),
-        ammunitionType: z.nativeEnum(AmmunitionType).optional(),
-        ammunitionCount: backendStringToNumber.optional(),
-        extraEffects: z.string().optional(),
-        damages: z
-          .array(
-            z.object({
-              isBaseDamage: z.boolean(),
-              type: z.nativeEnum(WeaponDamageType),
-              dice: z.nativeEnum(WeaponDamageDices),
-              numberOfDices: backendStringToNumber.min(1),
-              flatBonus: backendStringToNumber.optional(),
-            }),
-          )
-          .nonempty(),
-      })
-      .refine(
-        (weapon) =>
-          (weapon.type !== WeaponType.MELEE && weapon.type !== WeaponType.THROWN) || weapon.reach,
-        {
-          message: "Requis",
-          path: ["reach"],
-        },
-      )
-      .refine(
-        (weapon) =>
-          (weapon.type !== WeaponType.RANGED && weapon.type !== WeaponType.THROWN) || weapon.range,
-        {
-          message: "Requis",
-          path: ["range"],
-        },
-      )
-      .refine(
-        (weapon) =>
-          (weapon.type !== WeaponType.RANGED && weapon.type !== WeaponType.THROWN) ||
-          weapon.longRange,
-        {
-          message: "Requis",
-          path: ["longRange"],
-        },
-      )
-      .refine((weapon) => weapon.type !== WeaponType.RANGED || weapon.ammunitionType, {
-        message: "Requis",
-        path: ["ammunitionType"],
-      })
-      .refine((weapon) => weapon.type !== WeaponType.RANGED || weapon.ammunitionCount, {
-        message: "Requis",
-        path: ["ammunitionCount"],
-      }),
-  ),
+  armors: z.array(backendArmorSchema),
+  weapons: z.array(backendWeaponSchema),
 });
+
+/** DB weapon → form values (distances back from feet to squares). */
+export function weaponToForm(weapon: CharacterById["weapons"][number]): WeaponFormValues {
+  return {
+    weaponId: weapon.id,
+    name: weapon.name,
+    type: weapon.type,
+    isProficient: weapon.isProficient,
+    abilityModifier: weapon.abilityModifier,
+    attackBonus: weapon.attackBonus?.toString() ?? undefined,
+    reach: weapon.reach ? (weapon.reach / 5).toString() : undefined,
+    range: weapon.range ? (weapon.range / 5).toString() : undefined,
+    longRange: weapon.longRange ? (weapon.longRange / 5).toString() : undefined,
+    ammunitionType: weapon.ammunitionType ?? undefined,
+    ammunitionCount: weapon.ammunitionCount?.toString() ?? undefined,
+    extraEffects: weapon.extraEffects ?? undefined,
+    damages: weapon.damages.map((weaponDamage) => ({
+      isBaseDamage: weaponDamage.isBaseDamage,
+      type: weaponDamage.type,
+      dice: weaponDamage.dice,
+      numberOfDices: String(weaponDamage.numberOfDices),
+      flatBonus: weaponDamage.flatBonus?.toString() ?? undefined,
+    })) as WeaponFormValues["damages"],
+  };
+}
+
+/** DB armor → form values. */
+export function armorToForm(armor: CharacterById["armors"][number]): ArmorFormValues {
+  return {
+    type: armor.type,
+    name: armor.name,
+    AC: String(armor.AC),
+    extraEffects: armor.extraEffects ?? undefined,
+    strengthRequirement: armor.strengthRequirement?.toString() ?? undefined,
+    isEquipped: armor.isEquipped,
+    isProficient: armor.isProficient,
+    stealthDisadvantage: armor.stealthDisadvantage,
+  };
+}
 
 export function dataToForm(character: CharacterById): CharacterCreationForm {
   const proficiencies = character.proficiencies.map((p) => ({ name: p })) as [
@@ -589,42 +626,7 @@ export function dataToForm(character: CharacterById): CharacterCreationForm {
     { skill: Skills; isProficient: boolean; isExpert: boolean },
     ...{ skill: Skills; isProficient: boolean; isExpert: boolean }[],
   ];
-  const weapons = character.weapons.map((weapon) => ({
-    weaponId: weapon.id,
-    name: weapon.name,
-    type: weapon.type,
-    isProficient: weapon.isProficient,
-    abilityModifier: weapon.abilityModifier,
-    attackBonus: weapon.attackBonus?.toString() ?? undefined,
-    reach: weapon.reach ? (weapon.reach / 5).toString() : undefined,
-    range: weapon.range ? (weapon.range / 5).toString() : undefined,
-    longRange: weapon.longRange ? (weapon.longRange / 5).toString() : undefined,
-    ammunitionType: weapon.ammunitionType ?? undefined,
-    ammunitionCount: weapon.ammunitionCount?.toString() ?? undefined,
-    extraEffects: weapon.extraEffects ?? undefined,
-    damages: weapon.damages.map((weaponDamage) => ({
-      isBaseDamage: weaponDamage.isBaseDamage,
-      type: weaponDamage.type,
-      dice: weaponDamage.dice,
-      numberOfDices: String(weaponDamage.numberOfDices),
-      flatBonus: weaponDamage.flatBonus?.toString() ?? undefined,
-    })) as [
-      {
-        isBaseDamage: boolean;
-        type: WeaponDamageType;
-        dice: WeaponDamageDices;
-        numberOfDices: string;
-        flatBonus: string | "";
-      },
-      ...{
-        isBaseDamage: boolean;
-        type: WeaponDamageType;
-        dice: WeaponDamageDices;
-        numberOfDices: string;
-        flatBonus: string | "";
-      }[],
-    ],
-  }));
+  const weapons = character.weapons.map(weaponToForm);
 
   return {
     ...character,
@@ -674,15 +676,6 @@ export function dataToForm(character: CharacterById): CharacterCreationForm {
       type: w.type,
       quantity: String(w.quantity),
     })),
-    armors: character.armors.map((a) => ({
-      type: a.type,
-      name: a.name,
-      AC: String(a.AC),
-      extraEffects: a.extraEffects ?? undefined,
-      strengthRequirement: a.strengthRequirement?.toString() ?? undefined,
-      isEquipped: a.isEquipped,
-      isProficient: a.isProficient,
-      stealthDisadvantage: a.stealthDisadvantage,
-    })),
+    armors: character.armors.map(armorToForm),
   };
 }

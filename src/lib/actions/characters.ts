@@ -22,6 +22,12 @@ import { CharacterTracking } from "@/hooks/useCharacterTracker";
 import { getBonusHP, getEffectiveMaxHP } from "@/utils/stats/hp";
 import { applyCharacterEffects } from "@/utils/stats/effects";
 import { getRageTempHP } from "@/utils/stats/rage";
+import {
+  armorRowData,
+  IncomingWeapon,
+  syncWeaponDamages,
+  weaponRowData,
+} from "@/lib/equipmentPersistence";
 
 const syncCharacterHPToFirebase = async (
   characterName: string,
@@ -318,8 +324,6 @@ async function syncSimpleTable<Existing extends { id: number }, Incoming>(
   await Promise.all(tasks);
 }
 
-type IncomingWeapon = z.infer<typeof backendCharacterSchema>["weapons"][number];
-
 /**
  * Weapons are matched by DB id (`weaponId`, carried by the edit form), never by
  * index: the user can reorder them, and an index match would overwrite one
@@ -339,17 +343,8 @@ const syncWeapons = async (characterId: number, incoming: IncomingWeapon[]) => {
       const keptIds = new Set<number>();
 
       for (const [position, weapon] of incoming.entries()) {
-        const { damages, weaponId, ...weaponData } = weapon;
-        const data = {
-          ...weaponData,
-          position,
-          reach: weaponData.type !== WeaponType.RANGED ? weaponData.reach : null,
-          range: weaponData.type !== WeaponType.MELEE ? weaponData.range : null,
-          longRange: weaponData.type !== WeaponType.MELEE ? weaponData.longRange : null,
-          ammunitionCount:
-            weaponData.type === WeaponType.RANGED ? weaponData.ammunitionCount : null,
-          ammunitionType: weaponData.type === WeaponType.RANGED ? weaponData.ammunitionType : null,
-        };
+        const { damages, weaponId } = weapon;
+        const data = { ...weaponRowData(weapon), position };
         const current = weaponId !== undefined ? existingById.get(weaponId) : undefined;
 
         if (!current || keptIds.has(current.id)) {
@@ -363,21 +358,7 @@ const syncWeapons = async (characterId: number, incoming: IncomingWeapon[]) => {
         keptIds.add(current.id);
         await tx.weapon.update({ where: { id: current.id }, data });
 
-        const maxDamages = Math.max(current.damages.length, damages.length);
-        for (let j = 0; j < maxDamages; j++) {
-          const existingDamage = current.damages[j];
-          const incomingDamage = damages[j];
-          if (existingDamage && incomingDamage) {
-            await tx.weaponDamage.update({
-              where: { id: existingDamage.id },
-              data: incomingDamage,
-            });
-          } else if (incomingDamage) {
-            await tx.weaponDamage.create({ data: { ...incomingDamage, weaponId: current.id } });
-          } else if (existingDamage) {
-            await tx.weaponDamage.delete({ where: { id: existingDamage.id } });
-          }
-        }
+        await syncWeaponDamages(tx, current.id, current.damages, damages);
       }
 
       // Damages of removed weapons go with them (ON DELETE CASCADE).
@@ -512,19 +493,11 @@ export const updateCharacter = async (data: CharacterCreationForm, character: Ch
     deleteMany: (ids) => prisma.capacity.deleteMany({ where: { id: { in: ids } } }),
   });
 
-  await syncSimpleTable(
-    character.armors,
-    validation.data.armors.map((armor) => ({
-      ...armor,
-      strengthRequirement: armor.type === ArmorType.HEAVY ? armor.strengthRequirement : null,
-      stealthDisadvantage: armor.type !== ArmorType.SHIELD ? armor.stealthDisadvantage : false,
-    })),
-    {
-      create: (a) => prisma.armor.create({ data: { ...a, characterId: character.id } }),
-      update: (id, a) => prisma.armor.update({ where: { id }, data: a }),
-      deleteMany: (ids) => prisma.armor.deleteMany({ where: { id: { in: ids } } }),
-    },
-  );
+  await syncSimpleTable(character.armors, validation.data.armors.map(armorRowData), {
+    create: (a) => prisma.armor.create({ data: { ...a, characterId: character.id } }),
+    update: (id, a) => prisma.armor.update({ where: { id }, data: a }),
+    deleteMany: (ids) => prisma.armor.deleteMany({ where: { id: { in: ids } } }),
+  });
 
   await syncWeapons(character.id, validation.data.weapons);
 

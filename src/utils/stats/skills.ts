@@ -11,7 +11,7 @@ import {
 import { ABILITY_NAME_MAP, PROFICIENCY_BONUS_BY_LEVEL, SKILL_ABILITY_MAP } from "@/constants/maps";
 import { getModifier } from "@/utils/utils";
 import { AbilityNameType } from "@/types/types";
-import { hasAttunedMagicItem } from "@/utils/items";
+import { getLuckstoneBonus, hasAttunedMagicItem } from "@/utils/items";
 import { hasPrimalKnowledge } from "@/utils/stats/rage";
 
 export const getSkillSpecial = (
@@ -32,7 +32,7 @@ export const getSkillSpecial = (
 };
 
 export const getSkillModifier = (
-  character: Character & { skills: Skill[]; capacities: Capacity[] },
+  character: Character & { skills: Skill[]; capacities: Capacity[]; magicItems: MagicItem[] },
   skillName: Skills,
   isRaging = false,
 ) => {
@@ -55,6 +55,7 @@ export const getSkillModifier = (
       : baseAbility;
   const abilityModifier = getModifier(character[ability]);
   const { skillSpecial, skillSpecialName } = getSkillSpecial(character, skillName);
+  const luckstoneModifier = getLuckstoneBonus(character);
 
   return {
     ability,
@@ -66,12 +67,13 @@ export const getSkillModifier = (
     bonusModifier,
     skillSpecial,
     skillSpecialName,
-    total: abilityModifier + proficiencyModifier + bonusModifier + skillSpecial,
+    luckstoneModifier,
+    total: abilityModifier + proficiencyModifier + bonusModifier + skillSpecial + luckstoneModifier,
   };
 };
 
 export const getPassivePerception = (
-  character: Character & { skills: Skill[]; capacities: Capacity[] },
+  character: Character & { skills: Skill[]; capacities: Capacity[]; magicItems: MagicItem[] },
   isRaging = false,
 ) => {
   return 10 + getSkillModifier(character, Skills.PERCEPTION, isRaging).total;
@@ -94,12 +96,19 @@ export const getSavingThrowModifier = (
   const bonusModifier = selectedSavingThrow?.modifier ?? 0;
   const abilityModifier = getModifier(character[ability]);
   const protectionRingModifier = hasAttunedMagicItem(character, "anneau de protection") ? 1 : 0;
+  const luckstoneModifier = getLuckstoneBonus(character);
 
   return {
     proficiencyModifier,
     bonusModifier,
     abilityModifier,
     protectionRingModifier,
-    total: abilityModifier + proficiencyModifier + bonusModifier + protectionRingModifier,
+    luckstoneModifier,
+    total:
+      abilityModifier +
+      proficiencyModifier +
+      bonusModifier +
+      protectionRingModifier +
+      luckstoneModifier,
   };
 };

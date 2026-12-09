@@ -1,8 +1,9 @@
 "use client";
 
 import SheetCard from "@/components/ui/SheetCard";
+import CollapsibleItemRow from "@/components/ui/CollapsibleItemRow";
 import { Button } from "@/components/ui/button";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { InventoryItem } from "@prisma/client";
 import AddInventoryItem from "@/app/(with-nav)/characters/[id]/(sheet)/(forms)/AddInventoryItem";
 import AssignInventoryItem from "@/app/(with-nav)/inventory-items/AssignInventoryItem";
@@ -29,32 +30,33 @@ export default function InventoryItemsPool({ items }: { items: InventoryItem[] }
         )}
         {hasItems &&
           items.map((inventoryItem) => (
-            <li
+            <CollapsibleItemRow
               key={inventoryItem.id}
-              className="flex flex-col gap-2 py-3 md:flex-row md:items-start md:justify-between"
-            >
-              <AddInventoryItem
-                characterId={null}
-                item={inventoryItem}
-                title="Modifier un objet"
-                className="text-left"
-              >
-                <div className="cursor-pointer space-x-2 rounded p-2 hover:bg-white/5">
+              description={inventoryItem.description}
+              header={
+                <>
                   <span className="leading-5">{`${inventoryItem.quantity ?? "1"}`}</span>
                   <span className="leading-5">{inventoryItem.name}</span>
                   {inventoryItem.value && (
                     <span className="text-sm text-slate-400">({inventoryItem.value})</span>
                   )}
-                  {inventoryItem.description && (
-                    <span className="mt-1 block whitespace-pre-wrap text-sm leading-4 text-muted-foreground">
-                      {inventoryItem.description}
-                    </span>
-                  )}
-                </div>
-              </AddInventoryItem>
-
-              <AssignInventoryItem itemId={inventoryItem.id} characters={characters} />
-            </li>
+                </>
+              }
+              actions={
+                <>
+                  <AddInventoryItem
+                    characterId={null}
+                    item={inventoryItem}
+                    title="Modifier un objet"
+                  >
+                    <Button size="icon" variant="ghost" aria-label="Modifier" className="size-9">
+                      <Pencil />
+                    </Button>
+                  </AddInventoryItem>
+                  <AssignInventoryItem itemId={inventoryItem.id} characters={characters} />
+                </>
+              }
+            />
           ))}
       </ul>
     </SheetCard>

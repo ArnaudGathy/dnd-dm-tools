@@ -1,17 +1,19 @@
 import { CharacterById, cn } from "@/lib/utils";
 import { ArmorType } from "@prisma/client";
-import { Asterisk, BicepsFlexed, Check, EyeOff, Shield, Sparkles } from "lucide-react";
+import { Asterisk, BicepsFlexed, EyeOff, Shield, Sparkles } from "lucide-react";
 import PopoverComponent from "@/components/ui/PopoverComponent";
 import { ARMOR_TYPE_MAP } from "@/constants/maps";
 import { addSignToNumber } from "@/utils/utils";
 import StatBreakdown, {
   breakdownContentClassName,
 } from "@/app/(with-nav)/characters/[id]/(sheet)/StatBreakdown";
+import ArmorEquipToggle from "@/app/(with-nav)/characters/[id]/(sheet)/(forms)/ArmorEquipToggle";
+import EditArmorDialog from "@/app/(with-nav)/characters/[id]/(sheet)/(forms)/EditArmorDialog";
 import { weaponChipClassName } from "@/app/(with-nav)/characters/[id]/(sheet)/(combat)/WeaponCard";
 
 /**
  * One armor as a card mirroring WeaponCard: the number needed at a glance (CA)
- * front and center, wearing conditions (équipée, discrétion, force requise) as
+ * front and center, wearing conditions (équiper/retirer toggle, discrétion, force requise) as
  * quiet chips.
  */
 export default function ArmorCard({
@@ -27,7 +29,12 @@ export default function ArmorCard({
   const displayedAC = isShield ? addSignToNumber(armor.AC) : armor.AC;
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-lg bg-muted p-3">
+    <EditArmorDialog
+      characterId={character.id}
+      campaignId={character.campaignId}
+      armor={armor}
+      className="flex flex-col gap-2.5 rounded-lg bg-muted p-3"
+    >
       <div className="flex items-stretch justify-between gap-2">
         <div className="flex min-w-0 flex-col justify-center gap-0.5">
           <span className="flex items-center gap-1 text-base font-bold leading-tight">
@@ -77,12 +84,12 @@ export default function ArmorCard({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5 empty:hidden">
-        {armor.isEquipped && (
-          <span className={weaponChipClassName}>
-            <Check className="size-3.5 text-emerald-400" />
-            <span className="text-emerald-400">{isShield ? "Équipé" : "Équipée"}</span>
-          </span>
-        )}
+        <ArmorEquipToggle
+          characterId={character.id}
+          armorId={armor.id}
+          isEquipped={armor.isEquipped}
+          isShield={isShield}
+        />
         {armor.stealthDisadvantage && (
           <PopoverComponent
             className={weaponChipClassName}
@@ -137,6 +144,6 @@ export default function ArmorCard({
           {armor.extraEffects}
         </div>
       )}
-    </div>
+    </EditArmorDialog>
   );
 }

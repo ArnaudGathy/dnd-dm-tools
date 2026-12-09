@@ -82,6 +82,10 @@ const ressourceNames = [
   "darkOnesOwnLuck",
   "hurlThroughHell",
   "clairvoyantCombatant",
+  "threadreadersInsight",
+  "fatesForetelling",
+  "severTheThread",
+  "tangledFate",
 ] as const;
 export type RessourceName = (typeof ressourceNames)[number];
 
@@ -319,6 +323,22 @@ const initialValues: RessourceStorage = {
       ...initialRessource,
       theme: "teal",
     },
+    threadreadersInsight: {
+      ...initialRessource,
+      theme: "violet",
+    },
+    fatesForetelling: {
+      ...initialRessource,
+      theme: "indigo",
+    },
+    severTheThread: {
+      ...initialRessource,
+      theme: "fuchsia",
+    },
+    tangledFate: {
+      ...initialRessource,
+      theme: "purple",
+    },
   },
 };
 
@@ -339,6 +359,9 @@ export const useRessourceStorage = (character: CharacterById) => {
     superiorityDice: "all",
     /* Warlock (Great Old One) */
     clairvoyantCombatant: "all",
+    /* Warlock (The Fates) */
+    fatesForetelling: "all",
+    severTheThread: "all",
     /* Bardic inspiration only comes back on a short rest from level 5 */
     bardicInspiration: character.level >= 5 ? "all" : undefined,
 

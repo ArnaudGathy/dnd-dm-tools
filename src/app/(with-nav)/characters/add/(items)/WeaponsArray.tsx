@@ -17,21 +17,14 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { CharacterCreationForm } from "@/app/(with-nav)/characters/add/CreateCharacterForm";
-import {
-  ABILITY_NAME_MAP_TO_FR,
-  AMMUNITION_TYPE_MAP,
-  WEAPON_DAMAGE_TYPE_MAP,
-  WEAPON_DICE_MAP,
-  WEAPON_TYPE_MAP,
-} from "@/constants/maps";
+import { WEAPON_DAMAGE_TYPE_MAP, WEAPON_DICE_MAP } from "@/constants/maps";
 import { Abilities, WeaponDamageDices, WeaponDamageType, WeaponType } from "@prisma/client";
-import { Asterisk, ChevronRight, GripVertical, Trash2 } from "lucide-react";
+import { ChevronRight, GripVertical, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import FormFieldInput from "@/components/ui/inputs/FormFieldInput";
-import FormFieldSelect from "@/components/ui/inputs/FormFieldSelect";
-import FormFieldToggle from "@/components/ui/inputs/FormFieldToggle";
-import WeaponDamagesArray from "@/app/(with-nav)/characters/add/(items)/WeaponDamagesArray";
+import WeaponFields, {
+  WeaponsFormValues,
+} from "@/app/(with-nav)/characters/add/(items)/WeaponFields";
 import { QuickAddCombobox } from "@/app/(with-nav)/characters/add/(items)/itemUI";
 import {
   WEAPON_PRESET_GROUPS,
@@ -111,6 +104,8 @@ export default function WeaponsArray({ form }: { form: UseFormReturn<CharacterCr
     name: fieldName,
   });
 
+  // The fields only touch `weapons.*`, which this form shares with WeaponsFormValues.
+  const weaponsForm = form as unknown as UseFormReturn<WeaponsFormValues>;
   const weapons = form.watch(fieldName);
   const itemErrors = form.formState.errors.weapons;
   // Rows opened by the user — keyed by field id so deletions don't shift the
@@ -216,10 +211,6 @@ export default function WeaponsArray({ form }: { form: UseFormReturn<CharacterCr
             <div className="divide-y divide-border rounded-lg border border-border">
               {fields.map((field, index) => {
                 const weapon = weapons[index];
-                const currentWeaponType = weapon?.type;
-                const hasReach = currentWeaponType !== WeaponType.RANGED;
-                const hasRange = currentWeaponType !== WeaponType.MELEE;
-                const hasAmmunition = currentWeaponType === WeaponType.RANGED;
                 const hasError = !!itemErrors?.[index];
                 const isOpen = openedRows.has(field.id) || hasError;
                 const baseDamage = weapon?.damages?.[0];
@@ -279,116 +270,8 @@ export default function WeaponsArray({ form }: { form: UseFormReturn<CharacterCr
                         </div>
 
                         {isOpen && (
-                          <div className="flex flex-col gap-3 px-3 pb-3 pt-1">
-                            <div className="grid gap-3 md:grid-cols-2">
-                              <FormFieldInput
-                                formInstance={form}
-                                formFieldName={`${fieldName}.${index}.name`}
-                                label="Nom"
-                                labelClassName="text-sm"
-                                required
-                              />
-                              <FormFieldSelect
-                                formInstance={form}
-                                formFieldName={`${fieldName}.${index}.type`}
-                                label="Type"
-                                labelClassName="text-sm"
-                                items={WEAPON_TYPE_MAP}
-                              />
-                              <FormFieldSelect
-                                formInstance={form}
-                                formFieldName={`${fieldName}.${index}.abilityModifier`}
-                                label="Caractéristique"
-                                labelClassName="text-sm"
-                                items={ABILITY_NAME_MAP_TO_FR}
-                              />
-                              <FormFieldInput
-                                formInstance={form}
-                                formFieldName={`${fieldName}.${index}.attackBonus`}
-                                label="Bonus d'attaque"
-                                description="Armes magique uniquement"
-                                labelClassName="text-sm"
-                                inputMode="numeric"
-                              />
-                            </div>
-
-                            {(hasReach || hasRange || hasAmmunition) && (
-                              <div className="grid gap-3 md:grid-cols-2">
-                                {hasReach && (
-                                  <FormFieldInput
-                                    formInstance={form}
-                                    formFieldName={`${fieldName}.${index}.reach`}
-                                    label="Allonge"
-                                    description="En cases"
-                                    labelClassName="text-sm"
-                                    inputMode="numeric"
-                                    required
-                                  />
-                                )}
-                                {hasRange && (
-                                  <FormFieldInput
-                                    formInstance={form}
-                                    formFieldName={`${fieldName}.${index}.range`}
-                                    label="Portée"
-                                    description="En cases"
-                                    labelClassName="text-sm"
-                                    inputMode="numeric"
-                                    required
-                                  />
-                                )}
-                                {hasRange && (
-                                  <FormFieldInput
-                                    formInstance={form}
-                                    formFieldName={`${fieldName}.${index}.longRange`}
-                                    label="Portée longue"
-                                    description="En cases"
-                                    labelClassName="text-sm"
-                                    inputMode="numeric"
-                                    required
-                                  />
-                                )}
-                                {hasAmmunition && (
-                                  <FormFieldSelect
-                                    formInstance={form}
-                                    formFieldName={`${fieldName}.${index}.ammunitionType`}
-                                    label="Munitions"
-                                    labelClassName="text-sm"
-                                    placeholder="Type de munitions"
-                                    items={AMMUNITION_TYPE_MAP}
-                                    required
-                                  />
-                                )}
-                                {hasAmmunition && (
-                                  <FormFieldInput
-                                    formInstance={form}
-                                    formFieldName={`${fieldName}.${index}.ammunitionCount`}
-                                    label="Quantité de munitions"
-                                    labelClassName="text-sm"
-                                    inputMode="numeric"
-                                    required
-                                  />
-                                )}
-                              </div>
-                            )}
-
-                            <div className="grid items-end gap-3 md:grid-cols-[1fr_auto]">
-                              <FormFieldInput
-                                formInstance={form}
-                                formFieldName={`${fieldName}.${index}.extraEffects`}
-                                label="Effets supplémentaires"
-                                description="Armes magiques, bottes d'armes"
-                                labelClassName="text-sm"
-                              />
-                              <FormFieldToggle
-                                formInstance={form}
-                                formFieldName={`${fieldName}.${index}.isProficient`}
-                                label="Maîtrisée"
-                                icon={Asterisk}
-                                accent="indigo"
-                              />
-                            </div>
-
-                            <WeaponDamagesArray form={form} index={index} />
+                          <div className="px-3 pb-3 pt-1">
+                            <WeaponFields form={weaponsForm} index={index} />
                           </div>
                         )}
                       </div>

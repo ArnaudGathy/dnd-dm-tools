@@ -10,7 +10,7 @@ import {
   getSummarySpellFromFR,
 } from "@/lib/external-apis/aidedd";
 import { z } from "zod";
-import { APISpell, SummaryAPISpell } from "@/types/schemas";
+import { APISpell, apiSpellSchema, SummaryAPISpell } from "@/types/schemas";
 import { Classes, Prisma, SpellAction } from "@prisma/client";
 import { kebabCaseify } from "@/utils/utils";
 import { getSessionData, restrictToAdmins } from "@/lib/utils";
@@ -38,6 +38,57 @@ export const clearSpellCache = async ({
   if (pathToRevalidate) {
     revalidatePath(pathToRevalidate);
   }
+};
+
+// Admin-only manual edit of the cached description text. The whole text is stored as a
+// single paragraph so line breaks and spacing are kept exactly as typed. Note: clearing
+// the spell cache or a forced AideDD refresh overwrites this edit.
+export const updateSpellDescription = async ({
+  spellId,
+  description,
+  pathToRevalidate,
+}: {
+  spellId: string;
+  description: string;
+  pathToRevalidate?: string;
+}): Promise<{ error?: string; message?: string }> => {
+  await restrictToAdmins();
+
+  const validation = z
+    .object({ spellId: z.string().min(1), description: z.string() })
+    .safeParse({ spellId, description });
+  if (!validation.success) {
+    return { error: "Données invalides." };
+  }
+
+  const existing = await prisma.spell.findUnique({ where: { id: validation.data.spellId } });
+  if (!existing?.data) {
+    return { error: "Ce sort n'a pas de données en cache." };
+  }
+
+  const parsed = apiSpellSchema.safeParse(existing.data);
+  if (!parsed.success) {
+    console.error(parsed.error);
+    return { error: "Les données en cache du sort sont invalides." };
+  }
+
+  const text = validation.data.description.replace(/\r\n?/g, "\n");
+  const updated: APISpell = { ...parsed.data, desc: text.trim() ? [text] : [] };
+
+  try {
+    await prisma.spell.update({
+      where: { id: validation.data.spellId },
+      data: { data: updated as unknown as Prisma.InputJsonValue },
+    });
+  } catch (error) {
+    console.error(`Failed to update description of ${spellId}`, error);
+    return { error: "Impossible de sauvegarder la description." };
+  }
+
+  if (pathToRevalidate) {
+    revalidatePath(pathToRevalidate);
+  }
+  return { message: "Description sauvegardée.", error: "" };
 };
 
 type SpellFlagName =

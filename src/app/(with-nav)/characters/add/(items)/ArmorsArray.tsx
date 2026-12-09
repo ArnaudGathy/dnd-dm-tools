@@ -3,12 +3,10 @@ import { useEffect, useRef, useState } from "react";
 import { CharacterCreationForm } from "@/app/(with-nav)/characters/add/CreateCharacterForm";
 import { ARMOR_TYPE_MAP } from "@/constants/maps";
 import { ArmorType } from "@prisma/client";
-import { Asterisk, Check, ChevronRight, EyeOff, Trash2 } from "lucide-react";
+import { Check, ChevronRight, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import FormFieldInput from "@/components/ui/inputs/FormFieldInput";
-import FormFieldSelect from "@/components/ui/inputs/FormFieldSelect";
-import FormFieldToggle from "@/components/ui/inputs/FormFieldToggle";
+import ArmorFields, { ArmorsFormValues } from "@/app/(with-nav)/characters/add/(items)/ArmorFields";
 import { QuickAddCombobox } from "@/app/(with-nav)/characters/add/(items)/itemUI";
 import {
   ARMOR_PRESETS,
@@ -41,6 +39,8 @@ export default function ArmorsArray({ form }: { form: UseFormReturn<CharacterCre
     name: fieldName,
   });
 
+  // The fields only touch `armors.*`, which this form shares with ArmorsFormValues.
+  const armorsForm = form as unknown as UseFormReturn<ArmorsFormValues>;
   const armors = form.watch(fieldName);
   const itemErrors = form.formState.errors.armors;
   // Rows opened by the user — keyed by field id so deletions don't shift the
@@ -114,9 +114,7 @@ export default function ArmorsArray({ form }: { form: UseFormReturn<CharacterCre
         <div className="divide-y divide-border rounded-lg border border-border">
           {fields.map((field, index) => {
             const armor = armors[index];
-            const currentArmorType = armor?.type;
-            const isHeavy = currentArmorType === ArmorType.HEAVY;
-            const isShield = currentArmorType === ArmorType.SHIELD;
+            const isShield = armor?.type === ArmorType.SHIELD;
             const hasError = !!itemErrors?.[index];
             const isOpen = openedRows.has(field.id) || hasError;
 
@@ -173,79 +171,8 @@ export default function ArmorsArray({ form }: { form: UseFormReturn<CharacterCre
                 </div>
 
                 {isOpen && (
-                  <div className="flex flex-col gap-3 px-3 pb-3 pt-1">
-                    <div className="grid gap-3 md:grid-cols-[1fr_10rem_5rem]">
-                      <FormFieldInput
-                        formInstance={form}
-                        formFieldName={`${fieldName}.${index}.name`}
-                        label="Nom"
-                        labelClassName="text-sm"
-                        required
-                      />
-                      <FormFieldSelect
-                        formInstance={form}
-                        formFieldName={`${fieldName}.${index}.type`}
-                        label="Type"
-                        labelClassName="text-sm"
-                        items={ARMOR_TYPE_MAP}
-                      />
-                      <FormFieldInput
-                        formInstance={form}
-                        formFieldName={`${fieldName}.${index}.AC`}
-                        label="CA"
-                        labelClassName="text-sm"
-                        inputMode="numeric"
-                        required
-                      />
-                    </div>
-
-                    <div className="grid gap-3 md:grid-cols-2">
-                      <FormFieldInput
-                        formInstance={form}
-                        formFieldName={`${fieldName}.${index}.extraEffects`}
-                        label="Effets supplémentaires"
-                        description="Armures magiques"
-                        labelClassName="text-sm"
-                      />
-                      {isHeavy && (
-                        <FormFieldInput
-                          formInstance={form}
-                          formFieldName={`${fieldName}.${index}.strengthRequirement`}
-                          label="Force minimum"
-                          labelClassName="text-sm"
-                          inputMode="numeric"
-                          required
-                        />
-                      )}
-                    </div>
-
-                    <div className="flex flex-wrap gap-2">
-                      <FormFieldToggle
-                        formInstance={form}
-                        formFieldName={`${fieldName}.${index}.isEquipped`}
-                        label={isShield ? "Équipé" : "Équipée"}
-                        icon={Check}
-                        accent="emerald"
-                      />
-                      {!isShield && (
-                        <FormFieldToggle
-                          formInstance={form}
-                          formFieldName={`${fieldName}.${index}.isProficient`}
-                          label="Maîtrisée"
-                          icon={Asterisk}
-                          accent="indigo"
-                        />
-                      )}
-                      {!isShield && (
-                        <FormFieldToggle
-                          formInstance={form}
-                          formFieldName={`${fieldName}.${index}.stealthDisadvantage`}
-                          label="Désavantage à la discrétion"
-                          icon={EyeOff}
-                          accent="red"
-                        />
-                      )}
-                    </div>
+                  <div className="px-3 pb-3 pt-1">
+                    <ArmorFields form={armorsForm} index={index} />
                   </div>
                 )}
               </div>

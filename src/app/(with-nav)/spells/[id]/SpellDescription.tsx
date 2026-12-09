@@ -27,7 +27,7 @@ export const SpellDescription = async ({ spell }: { spell: APISpell }) => {
             <section className="flex flex-col gap-4 border-t pt-6">
               <div className="flex flex-col gap-4 leading-relaxed text-foreground/90">
                 {spell.desc.map((desc, index) => (
-                  <p key={index} className="whitespace-pre-line">
+                  <p key={index} className="whitespace-pre-wrap break-words">
                     <RichText
                       text={desc}
                       averagePrefix={false}

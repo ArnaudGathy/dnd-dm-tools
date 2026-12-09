@@ -49,6 +49,10 @@ import {
   Dices,
   FlameKindling,
   ScanEye,
+  Spool,
+  Dice5,
+  Scissors,
+  Link2,
 } from "lucide-react";
 import { Classes, Races, Subclasses } from "@prisma/client";
 import {
@@ -58,13 +62,14 @@ import {
   RANGER_HUNTERS_MARK_PER_LEVEL,
   ROGUE_SOULKNIFE_PSI_DICES_PER_LEVEL,
   FIGHTER_SECOND_WIND_PER_LEVEL,
+  HIT_DICE_MAP,
   FIGHTER_ACTION_SURGE_PER_LEVEL,
   FIGHTER_UNYIELDING_PER_LEVEL,
   FIGHTER_WAR_MASTER_SUPERIORITY_DICE_PER_LEVEL,
   BARBARIAN_RAGES_PER_LEVEL,
   BARBARIAN_ZEALOT_WARRIOR_OF_THE_GODS_PER_LEVEL,
 } from "@/constants/maps";
-import { getModifier } from "@/utils/utils";
+import { addSignToNumber, getModifier } from "@/utils/utils";
 import { filter, reduce, sortBy } from "remeda";
 import { ReactNode } from "react";
 import { CharacterById } from "@/lib/utils";
@@ -98,6 +103,8 @@ export default function useRessourceData({ character }: { character: CharacterBy
     spellsSlots,
   } = useRessourceStorage(character);
 
+  const conModifier = getModifier(character.constitution);
+
   const general: RessourceDefinition[] = [
     {
       name: "Inspiration",
@@ -106,7 +113,7 @@ export default function useRessourceData({ character }: { character: CharacterBy
       total: character.race === Races.HUMAN ? 2 : 1,
     },
     {
-      name: "Dés de vie",
+      name: `Dés de vie (${HIT_DICE_MAP[character.className]}${conModifier !== 0 ? addSignToNumber(conModifier) : ""})`,
       icon: <Heart />,
       ressourceName: "healthDices",
       total: character.level,
@@ -578,6 +585,51 @@ export default function useRessourceData({ character }: { character: CharacterBy
         character.className === Classes.WARLOCK &&
         character.subclassName === Subclasses.THE_GREAT_OLD_ONE &&
         character.level >= 6,
+    },
+    {
+      /* Reaction: impose Disadvantage on a spell's saving throw */
+      name: "Perspicacité du tisseur",
+      icon: <Spool />,
+      ressourceName: "threadreadersInsight",
+      total: Math.max(1, getModifier(character.charisma)),
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.OOTDL_THE_FATES &&
+        character.level >= 3,
+    },
+    {
+      /* 1d20 rolled at the end of a rest, replaces a D20 Test; lost on the next
+         rest. A pact slot can be expended for a new roll if none is left */
+      name: "Prédiction du destin",
+      icon: <Dice5 />,
+      ressourceName: "fatesForetelling",
+      total: 1,
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.OOTDL_THE_FATES &&
+        character.level >= 6,
+    },
+    {
+      /* Regain a pact slot when reducing an enemy to 0 HP */
+      name: "Trancher le fil",
+      icon: <Scissors />,
+      ressourceName: "severTheThread",
+      total: 1,
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.OOTDL_THE_FATES &&
+        character.level >= 10,
+    },
+    {
+      /* Can also be restored by expending a pact slot */
+      name: "Destins entremêlés",
+      icon: <Link2 />,
+      ressourceName: "tangledFate",
+      total: 1,
+      condition:
+        character.className === Classes.WARLOCK &&
+        character.subclassName === Subclasses.OOTDL_THE_FATES &&
+        character.level >= 14,
     },
   ];
 

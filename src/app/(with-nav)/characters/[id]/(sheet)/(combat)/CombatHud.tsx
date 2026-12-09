@@ -140,6 +140,10 @@ export default function CombatHud({ character }: { character: CharacterById }) {
                   label: "Don Vigilant (maîtrise)",
                   value: addSignToNumber(initiativeDetails.alertModifier),
                 },
+                initiativeDetails.luckstoneModifier > 0 && {
+                  label: "Pierre porte-bonheur",
+                  value: addSignToNumber(initiativeDetails.luckstoneModifier),
+                },
                 initiativeDetails.initiativeBonus > 0 && {
                   label: "Bonus",
                   value: addSignToNumber(initiativeDetails.initiativeBonus),

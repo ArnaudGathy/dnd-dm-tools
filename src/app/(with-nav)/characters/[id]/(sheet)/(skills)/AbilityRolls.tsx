@@ -5,6 +5,7 @@ import { ShieldCheck } from "lucide-react";
 import { addSignToNumber, getModifier } from "@/utils/utils";
 import PopoverComponent from "@/components/ui/PopoverComponent";
 import { getSavingThrowModifier } from "@/utils/stats/skills";
+import { getLuckstoneBonus } from "@/utils/items";
 import { SectionPanel } from "@/app/(with-nav)/characters/[id]/(sheet)/sheetUI";
 import StatBreakdown, {
   breakdownContentClassName,
@@ -67,7 +68,8 @@ export default function AbilityRolls({ character }: { character: CharacterById }
         );
         const isProficient = !!selectedSavingThrow?.isProficient;
         const save = getSavingThrowModifier(character, ability);
-        const checkModifier = getModifier(character[ability]);
+        const luckstoneBonus = getLuckstoneBonus(character);
+        const checkModifier = getModifier(character[ability]) + luckstoneBonus;
 
         return (
           <div key={ability} className="flex items-center gap-2 py-1">
@@ -96,6 +98,10 @@ export default function AbilityRolls({ character }: { character: CharacterById }
                     save.protectionRingModifier > 0 && {
                       label: "Anneau de protection",
                       value: addSignToNumber(save.protectionRingModifier),
+                    },
+                    save.luckstoneModifier > 0 && {
+                      label: "Pierre porte-bonheur",
+                      value: addSignToNumber(save.luckstoneModifier),
                     },
                     save.bonusModifier > 0 && {
                       label: "Bonus (autres)",

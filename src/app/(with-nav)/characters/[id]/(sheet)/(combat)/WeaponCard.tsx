@@ -15,6 +15,7 @@ import StatBreakdown, {
 } from "@/app/(with-nav)/characters/[id]/(sheet)/StatBreakdown";
 import { addSignToNumber } from "@/utils/utils";
 import { useRageStatus } from "@/hooks/useRageStatus";
+import EditWeaponDialog from "@/app/(with-nav)/characters/[id]/(sheet)/(forms)/EditWeaponDialog";
 
 export const weaponChipClassName =
   "inline-flex items-center gap-1 rounded-md bg-background/40 px-2 py-1 text-xs font-medium text-foreground/80";
@@ -34,7 +35,12 @@ export default function WeaponCard({
   const [isRaging] = useRageStatus(character);
 
   return (
-    <div className="flex flex-col gap-2.5 rounded-lg bg-muted p-3">
+    <EditWeaponDialog
+      characterId={character.id}
+      campaignId={character.campaignId}
+      weapon={weapon}
+      className="flex flex-col gap-2.5 rounded-lg bg-muted p-3"
+    >
       <div className="flex items-start justify-between gap-2">
         <span className="text-base font-bold leading-tight">{weapon.name}</span>
         <span className="flex shrink-0 items-center text-xs text-muted-foreground">
@@ -78,7 +84,7 @@ export default function WeaponCard({
                       ? addSignToNumber(attackDetails.proficiencyBonus)
                       : "non",
                 },
-                attackDetails.attackBonus > 0 && {
+                attackDetails.attackBonus !== 0 && {
                   label: "Bonus",
                   value: addSignToNumber(attackDetails.attackBonus),
                 },
@@ -118,7 +124,7 @@ export default function WeaponCard({
                             label: ABILITY_NAME_MAP_TO_FR[damageDetails.modifierName],
                             value: addSignToNumber(damageDetails.abilityModifier),
                           },
-                          damageDetails.flatBonus > 0 && {
+                          damageDetails.flatBonus !== 0 && {
                             label: "Bonus",
                             value: addSignToNumber(damageDetails.flatBonus),
                           },
@@ -177,6 +183,6 @@ export default function WeaponCard({
           {weapon.extraEffects}
         </div>
       )}
-    </div>
+    </EditWeaponDialog>
   );
 }

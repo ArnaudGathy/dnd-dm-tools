@@ -3395,7 +3395,7 @@ export const localCreatures: Record<string, Creature> = {
     size: "Large",
     alignment: "Chaotic Evil",
     armorClass: 17,
-    hitPoints: "147 (14d10 + 70)",
+    hitPoints: "190 (14d10 + 70)",
     speed: {
       walk: "9 m",
       fly: "18 m",
@@ -4366,11 +4366,11 @@ export const localCreatures: Record<string, Creature> = {
     legendaryActions: [
       {
         name: "Croquer",
-        description: "2x morsure",
+        description: "3x morsure",
       },
       {
         name: "Regard",
-        description: "3x rayons oculaires",
+        description: "4x rayons oculaires",
       },
     ],
     legendaryActionsSlots: "3",
@@ -4429,6 +4429,290 @@ export const localCreatures: Record<string, Creature> = {
         name: "Souffle paralysant (1/jour)",
         description:
           "Cône de 3 cases. JdS CON 12. 1er échec : incapacité jusqu'à la fin de son prochain tour, puis relance. 2e échec : paralysé, relance en fin de chaque tour (fin si réussi). Réussite auto après 1 min.",
+      },
+    ],
+  },
+  "terracotta-warrior": {
+    name: "Guerrier de terre cuite",
+    id: "_terracotta-warrior",
+    fiveETools: { name: "Terracotta Warrior", source: "ToA" },
+    type: "Construct",
+    size: "Medium",
+    alignment: "Unaligned",
+    armorClass: 18,
+    hitPoints: "33 (6d8 + 6)",
+    speed: {
+      walk: "7.5 m",
+    },
+    challengeRating: 1,
+    abilities: {
+      strength: 14,
+      dexterity: 11,
+      constitution: 13,
+      intelligence: 1,
+      wisdom: 3,
+      charisma: 1,
+    },
+    immunities: [
+      "poison",
+      "psychic",
+      "blinded",
+      "charmed",
+      "deafened",
+      "exhaustion",
+      "frightened",
+      "paralyzed",
+      "petrified",
+      "poisoned",
+    ],
+    senses: {
+      blindSight: "18 m (aveugle au-delà)",
+      passivePerception: 6,
+    },
+    traits: [
+      {
+        name: "Fragile",
+        description: "Un coup critique contre le guerrier le brise : il est détruit.",
+      },
+      {
+        name: "Sensibilité à l'antimagie",
+        description:
+          "Incapacité dans un champ antimagie. Ciblé par dissipation de la magie : JdS CON contre le DD du lanceur ou inconscient 1 min.",
+      },
+    ],
+    actions: [
+      {
+        name: "Attaques multiples",
+        description: "2x épée courte.",
+      },
+      {
+        name: "Épée courte",
+        type: "Melee",
+        modifier: "+4",
+        reach: "1.5 m",
+        hit: "5 (1d6 + 2) dégâts perçants.",
+      },
+    ],
+  },
+  bodak: {
+    name: "Bodak",
+    id: "_bodak",
+    fiveETools: { name: "Bodak", source: "VGM" },
+    type: "Undead",
+    size: "Medium",
+    alignment: "Chaotic Evil",
+    armorClass: 15,
+    hitPoints: "58 (9d8 + 18)",
+    speed: {
+      walk: "9 m",
+    },
+    challengeRating: 6,
+    abilities: {
+      strength: 15,
+      dexterity: 16,
+      constitution: 15,
+      intelligence: 7,
+      wisdom: 12,
+      charisma: 12,
+    },
+    skills: {
+      perception: "+4",
+      stealth: "+6",
+    },
+    resistances: ["cold", "fire", "necrotic", "bludgeoning", "piercing", "slashing"],
+    immunities: ["lightning", "poison", "charmed", "frightened", "poisoned"],
+    languages: ["Abyssal", "the languages it knew in life"],
+    senses: {
+      darkvision: "36 m",
+      passivePerception: 14,
+    },
+    traits: [
+      {
+        name: "Regard mortel",
+        description:
+          "Portée de 6 cases, voir le Bodak : JdS CON 13 ou 3d10 psychique, échec 5+ : 0 PV. Détourner le regard pour éviter, mais subir désavantages attaques.",
+      },
+      {
+        name: "Aura d'annihilation",
+        description: "Aura 6 cases. finir son tour dedans : subir 1d8 dégâts nécrotiques.",
+      },
+    ],
+    actions: [
+      {
+        name: "Poing",
+        type: "Melee",
+        modifier: "+5",
+        reach: "1.5 m",
+        hit: "4 (1d4 + 2) dégâts contondants + 9 (2d8) nécrotiques.",
+      },
+      {
+        name: "Regard flétrissant",
+        description:
+          "Une créature visible à 12 cases : JdS CON 13  ou 22 (4d10) nécrotiques (moitié).",
+      },
+    ],
+  },
+  yraggath: {
+    name: "Yraggath (Troll)",
+    id: "_yraggath",
+    type: "Giant",
+    size: "Large",
+    alignment: "Chaotic Evil",
+    armorClass: 15,
+    hitPoints: "94 (9d10 + 45)",
+    speed: {
+      walk: "9 m",
+    },
+    challengeRating: 5,
+    abilities: {
+      strength: 18,
+      dexterity: 13,
+      constitution: 20,
+      intelligence: 7,
+      wisdom: 9,
+      charisma: 7,
+    },
+    skills: {
+      perception: "+5",
+    },
+    languages: ["Giant"],
+    senses: {
+      darkvision: "18 m",
+      passivePerception: 15,
+    },
+    traits: [
+      {
+        name: "Membres répugnants (4/jour)",
+        description:
+          "Si <50% PV ET subit 15+ tranchant en 1 tour : ajoute un membre de troll au combat et subit 1 épuisement (-2 jets).",
+      },
+      {
+        name: "Régénération",
+        description:
+          "+15 PV début du tour. Feu ou acide : inopérant. Ne meurt que s'il commence son tour à 0 PV sans régénérer.",
+      },
+    ],
+    actions: [
+      {
+        name: "Attaques multiples",
+        description: "3x lacération.",
+      },
+      {
+        name: "Lacération",
+        type: "Melee",
+        modifier: "+7",
+        reach: "3 m",
+        hit: "11 (2d6 + 4) dégâts tranchants.",
+      },
+    ],
+  },
+  zaal: {
+    name: "Zaal (Minotaur)",
+    id: "_zaal",
+    type: "Monstrosity",
+    size: "Large",
+    alignment: "Chaotic Evil",
+    armorClass: 14,
+    hitPoints: "85 (10d10 + 30)",
+    speed: {
+      walk: "12 m",
+    },
+    challengeRating: 3,
+    abilities: {
+      strength: 18,
+      dexterity: 11,
+      constitution: 16,
+      intelligence: 6,
+      wisdom: 16,
+      charisma: 9,
+    },
+    skills: {
+      perception: "+7",
+      survival: "+7",
+    },
+    languages: ["Abyssal"],
+    senses: {
+      darkvision: "18 m",
+      passivePerception: 17,
+    },
+    actions: [
+      {
+        name: "Hache géante",
+        type: "Melee",
+        modifier: "+6",
+        reach: "3 m",
+        hit: "10 (1d12 + 4) dégâts tranchants + 10 (3d6) nécrotiques.",
+      },
+      {
+        name: "Encorner (Recharge 5–6)",
+        type: "Melee",
+        modifier: "+6",
+        reach: "1.5 m",
+        hit: "18 (4d6 + 4) dégâts perçants. Charge 2 cases : +10 (3d6) perçants + au sol.",
+      },
+    ],
+  },
+  "zombie-hydra": {
+    name: "Hydre zombie",
+    id: "_zombie-hydra",
+    type: "Undead",
+    size: "Huge",
+    alignment: "Unaligned",
+    armorClass: 15,
+    hitPoints: "230 (16d12 + 80)",
+    speed: {
+      walk: "12 m",
+      swim: "12 m",
+    },
+    challengeRating: 8,
+    abilities: {
+      strength: 20,
+      dexterity: 12,
+      constitution: 20,
+      intelligence: 2,
+      wisdom: 10,
+      charisma: 7,
+    },
+    skills: {
+      perception: "+6",
+    },
+    immunities: ["blinded", "charmed", "deafened", "frightened", "stunned", "unconscious"],
+    senses: {
+      darkvision: "18 m",
+      passivePerception: 16,
+    },
+    traits: [
+      {
+        name: "TL;DR",
+        description:
+          "Perd une tête si 35 dgts en 1 tour. Si pas subit radiant : repousse 2x nombre de tête coupée. +25PV par tour",
+      },
+      {
+        name: "Têtes multiples",
+        description:
+          "5 têtes. 35+ dégâts en un tour : une tête meurt. Meurt si toutes ses têtes sont mortes. Fin de son tour (≥1 tête vivante) : 2 têtes repoussent par tête morte depuis son dernier tour, +30 PV. Seuls les dégâts radiants subis depuis son dernier tour empêchent la repousse.",
+      },
+      {
+        name: "Têtes réactives",
+        description: "1 attaques d'opportunité supplémentaire par tête",
+      },
+      {
+        name: "Robustesse de mort-vivant",
+        description:
+          "JdS CON DD 5 + dégâts subis, sauf dégâts radiants ou coup critique pour mourir",
+      },
+    ],
+    actions: [
+      {
+        name: "Attaques multiples",
+        description: "1x morsure par tête (5)",
+      },
+      {
+        name: "Morsure",
+        type: "Melee",
+        modifier: "+8",
+        reach: "3 m",
+        hit: "10 (1d10 + 5) dégâts perçants.",
       },
     ],
   },

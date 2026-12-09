@@ -1,5 +1,5 @@
 import { useFieldArray, UseFormReturn } from "react-hook-form";
-import { CharacterCreationForm } from "@/app/(with-nav)/characters/add/CreateCharacterForm";
+import { WeaponsFormValues } from "@/app/(with-nav)/characters/add/(items)/WeaponFields";
 import { WEAPON_DAMAGE_TYPE_MAP, WEAPON_DICE_MAP } from "@/constants/maps";
 import { WeaponDamageDices, WeaponDamageType } from "@prisma/client";
 import { Star } from "lucide-react";
@@ -15,7 +15,7 @@ export default function WeaponDamagesArray({
   form,
   index,
 }: {
-  form: UseFormReturn<CharacterCreationForm>;
+  form: UseFormReturn<WeaponsFormValues>;
   index: number;
 }) {
   const fieldName = `weapons.${index}.damages` as `weapons.${number}.damages`;
@@ -71,7 +71,6 @@ export default function WeaponDamagesArray({
                 formFieldName={`${fieldName}.${damageIndex}.flatBonus`}
                 label="Bonus fixe"
                 labelClassName="text-sm"
-                inputMode="numeric"
               />
               <FormFieldSelect
                 formInstance={form}

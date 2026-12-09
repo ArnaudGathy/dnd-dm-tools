@@ -23,7 +23,7 @@ export default function Damages({
             const { icon: Icon, color } = getDamageTypeIconAndColor(damage.type);
             const weaponDamageDetails = getWeaponDamage(character, damage, weapon);
             const hasBonusDamage =
-              weaponDamageDetails.modifierName !== null || weaponDamageDetails.flatBonus > 0;
+              weaponDamageDetails.modifierName !== null || weaponDamageDetails.flatBonus !== 0;
 
             return (
               <Fragment key={damage.id}>
@@ -37,7 +37,7 @@ export default function Damages({
                           <span>{weaponDamageDetails.abilityModifier}</span>
                         </div>
                       )}
-                      {weaponDamageDetails.flatBonus > 0 && (
+                      {weaponDamageDetails.flatBonus !== 0 && (
                         <div>
                           <span>Bonus : </span>
                           <span>{weaponDamageDetails.flatBonus}</span>

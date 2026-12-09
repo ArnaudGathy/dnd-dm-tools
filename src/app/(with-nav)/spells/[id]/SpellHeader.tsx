@@ -2,6 +2,7 @@ import { Spell } from "@prisma/client";
 import { APISpell } from "@/types/schemas";
 import { getSessionData } from "@/lib/utils";
 import ClearSpellCacheButton from "@/components/spells/ClearSpellCacheButton";
+import EditSpellDescriptionButton from "@/components/spells/EditSpellDescriptionButton";
 
 export default async function SpellHeader({
   spellFromAPI,
@@ -40,7 +41,16 @@ export default async function SpellHeader({
         </h1>
       </div>
 
-      {isAdmin && <ClearSpellCacheButton spellId={spellFromAPI.index} />}
+      {isAdmin && (
+        <div className="flex items-center gap-2">
+          <EditSpellDescriptionButton
+            spellId={spellFromAPI.index}
+            spellName={spellName}
+            description={spellFromAPI.desc ?? []}
+          />
+          <ClearSpellCacheButton spellId={spellFromAPI.index} />
+        </div>
+      )}
     </div>
   );
 }

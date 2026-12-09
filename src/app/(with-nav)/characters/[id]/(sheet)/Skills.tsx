@@ -100,6 +100,10 @@ function SkillRow({
                     label: details.skillSpecialName,
                     value: addSignToNumber(details.skillSpecial),
                   },
+                details.luckstoneModifier > 0 && {
+                  label: "Pierre porte-bonheur",
+                  value: addSignToNumber(details.luckstoneModifier),
+                },
                 details.bonusModifier > 0 && {
                   label: "Bonus (autres)",
                   value: addSignToNumber(details.bonusModifier),

@@ -1,9 +1,10 @@
 "use client";
 
 import SheetCard from "@/components/ui/SheetCard";
+import CollapsibleItemRow from "@/components/ui/CollapsibleItemRow";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Plus, Sparkle } from "lucide-react";
+import { Pencil, Plus, Sparkle } from "lucide-react";
 import { MagicItem } from "@prisma/client";
 import { MAGIC_ITEM_RARITY_COLOR_MAP } from "@/constants/maps";
 import AddMagicItem from "@/app/(with-nav)/characters/[id]/(sheet)/(forms)/AddMagicItem";
@@ -31,17 +32,11 @@ export default function MagicItemsPool({ items }: { items: MagicItem[] }) {
         )}
         {hasItems &&
           items.map((magicItem) => (
-            <li
+            <CollapsibleItemRow
               key={magicItem.id}
-              className="flex flex-col gap-2 py-3 md:flex-row md:items-start md:justify-between"
-            >
-              <AddMagicItem
-                characterId={null}
-                item={magicItem}
-                title="Modifier un objet magique"
-                className="text-left"
-              >
-                <div className="cursor-pointer space-x-2 rounded p-2 hover:bg-white/5">
+              description={magicItem.description}
+              header={
+                <>
                   <span className={cn("leading-5", MAGIC_ITEM_RARITY_COLOR_MAP[magicItem.rarity])}>
                     {magicItem.name}
                   </span>
@@ -53,16 +48,23 @@ export default function MagicItemsPool({ items }: { items: MagicItem[] }) {
                   {magicItem.charges && (
                     <span className="text-sm text-indigo-400">({magicItem.charges})</span>
                   )}
-                  {magicItem.description && (
-                    <span className="mt-1 block whitespace-pre-wrap text-sm leading-4 text-muted-foreground">
-                      {magicItem.description}
-                    </span>
-                  )}
-                </div>
-              </AddMagicItem>
-
-              <AssignMagicItem itemId={magicItem.id} characters={characters} />
-            </li>
+                </>
+              }
+              actions={
+                <>
+                  <AddMagicItem
+                    characterId={null}
+                    item={magicItem}
+                    title="Modifier un objet magique"
+                  >
+                    <Button size="icon" variant="ghost" aria-label="Modifier" className="size-9">
+                      <Pencil />
+                    </Button>
+                  </AddMagicItem>
+                  <AssignMagicItem itemId={magicItem.id} characters={characters} />
+                </>
+              }
+            />
           ))}
       </ul>
     </SheetCard>

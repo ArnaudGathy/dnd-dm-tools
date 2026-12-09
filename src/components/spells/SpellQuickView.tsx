@@ -31,7 +31,7 @@ export default function SpellQuickView({ spell }: { spell: APISpell }) {
       {!!spell.desc?.length && (
         <div className="flex flex-col gap-3 border-t pt-4 leading-relaxed text-foreground/90">
           {spell.desc.map((desc, index) => (
-            <p key={index} className="whitespace-pre-line text-sm">
+            <p key={index} className="whitespace-pre-wrap break-words text-sm">
               <RichText
                 text={desc}
                 averagePrefix={false}

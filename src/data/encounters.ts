@@ -1938,4 +1938,142 @@ export const encounters: Encounter[] = [
     ],
     youtubeId: "8P2gQlpGso0",
   },
+  {
+    name: "Gardiennes gargouilles",
+    id: 245,
+    scenario: "La tombe de l'annihilation",
+    location: {
+      name: "Tombeau des neuf dieux",
+      mapMarker: "T45",
+    },
+    ennemies: {
+      "1": [
+        { id: "_giant-four-armed-gargoyle", color: "#02ffff", variant: "" },
+        { id: "_giant-four-armed-gargoyle", color: "#77420d", variant: "" },
+        { id: "_giant-four-armed-gargoyle", color: "#5c5c5c", variant: "" },
+        { id: "_giant-four-armed-gargoyle", color: "#ff7200", variant: "" },
+      ],
+    },
+    youtubeId: "",
+  },
+  {
+    name: "Tombe de Shagambi",
+    id: 248,
+    scenario: "La tombe de l'annihilation",
+    location: {
+      name: "Tombeau des neuf dieux",
+      mapMarker: "T48",
+    },
+    ennemies: {
+      "1": [{ id: "_terracotta-warrior", color: "", variant: "48" }],
+    },
+    youtubeId: "2rcckLnrAbg",
+  },
+  {
+    name: "Labyrinthe de la mort",
+    id: 249,
+    scenario: "La tombe de l'annihilation",
+    location: {
+      name: "Tombeau des neuf dieux",
+      mapMarker: "T49",
+    },
+    ennemies: {
+      "1": [
+        { id: "_bodak", color: "#d6b263", variant: "" },
+        { id: "_bodak", color: "#4e240d", variant: "" },
+        { id: "_bodak", color: "#272687", variant: "" },
+      ],
+    },
+    youtubeId: "7xumTpFbTvw",
+  },
+  {
+    name: "Miroir d'emprisonnement",
+    id: 250,
+    scenario: "La tombe de l'annihilation",
+    location: {
+      name: "Tombeau des neuf dieux",
+      mapMarker: "T50",
+    },
+    ennemies: {
+      "1": [
+        { id: "invisible-stalker", color: "#50a9b8", variant: "", inactive: true },
+        {
+          id: "_zaal",
+          color: "#754606",
+          variant: "attaque pas si zaal libéré",
+          inactive: true,
+        },
+        {
+          id: "troll-limb",
+          color: "#635951",
+          variant: "",
+          inactive: true,
+        },
+        {
+          id: "troll-limb",
+          color: "#635951",
+          variant: "",
+          inactive: true,
+        },
+        {
+          id: "troll-limb",
+          color: "#635951",
+          variant: "",
+          inactive: true,
+        },
+        {
+          id: "troll-limb",
+          color: "#635951",
+          variant: "",
+          inactive: true,
+        },
+        { id: "_yraggath", color: "#635951", variant: "", inactive: true },
+        { id: "_giant-four-armed-gargoyle", color: "#e3711d", variant: "", inactive: true },
+        { id: "stirge", color: "#ed6363", variant: "", inactive: true },
+      ],
+    },
+    youtubeId: "i-ZdUvk9xXw",
+  },
+  {
+    name: "Salle du trône",
+    id: 252,
+    scenario: "La tombe de l'annihilation",
+    location: {
+      name: "Tombeau des neuf dieux",
+      mapMarker: "T52",
+    },
+    ennemies: {
+      "1": [{ id: "_zombie-hydra", color: "#37810f", variant: "" }],
+    },
+    youtubeId: "EnKmg16Zqkc",
+  },
+  {
+    name: "Tombe d'Unkh",
+    id: 255,
+    scenario: "La tombe de l'annihilation",
+    location: {
+      name: "Tombeau des neuf dieux",
+      mapMarker: "T55",
+    },
+    ennemies: {
+      "1": [
+        { id: "minotaur-skeleton", color: "#c8c4c4", variant: "1" },
+        { id: "minotaur-skeleton", color: "#774522", variant: "2" },
+        { id: "minotaur-skeleton", color: "#775d4f", variant: "3" },
+        { id: "minotaur-skeleton", color: "#c8c4c4", variant: "4" },
+        { id: "minotaur-skeleton", color: "#774522", variant: "5" },
+        { id: "minotaur-skeleton", color: "#775d4f", variant: "6" },
+        { id: "minotaur-skeleton", color: "#c8c4c4", variant: "7" },
+        { id: "minotaur-skeleton", color: "#774522", variant: "8" },
+        { id: "minotaur-skeleton", color: "#c8c4c4", variant: "9" },
+        { id: "minotaur-skeleton", color: "#774522", variant: "10" },
+        { id: "minotaur-skeleton", inactive: true },
+        { id: "minotaur-skeleton", inactive: true },
+        { id: "minotaur-skeleton", inactive: true },
+        { id: "minotaur-skeleton", inactive: true },
+        { id: "minotaur-skeleton", inactive: true },
+      ],
+    },
+    youtubeId: "w17c4tGcqn0",
+  },
 ];
