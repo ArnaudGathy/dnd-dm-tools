@@ -2045,7 +2045,7 @@ export const encounters: Encounter[] = [
     ennemies: {
       "1": [{ id: "_zombie-hydra", color: "#37810f", variant: "" }],
     },
-    youtubeId: "EnKmg16Zqkc",
+    youtubeId: "u3kzCQ4Klc0",
   },
   {
     name: "Tombe d'Unkh",
