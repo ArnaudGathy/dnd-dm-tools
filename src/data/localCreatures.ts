@@ -4294,7 +4294,8 @@ export const localCreatures: Record<string, Creature> = {
       },
       {
         name: "Invisibilité",
-        description: "Première série d'attaques avec avantage avant de se dévoiler",
+        description:
+          "Désavantage aux attaques subies. Nécessite d'être localisé. Avantage initiative et jets d'attaque.",
       },
     ],
     actions: [
