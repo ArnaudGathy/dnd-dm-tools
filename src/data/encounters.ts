@@ -1478,10 +1478,10 @@ export const encounters: Encounter[] = [
     },
     ennemies: {
       "1": [
-        { id: "_giant-four-armed-gargoyle", color: "#D7AB38" },
-        { id: "_giant-four-armed-gargoyle", color: "#6F5236" },
-        { id: "_giant-four-armed-gargoyle", color: "#DDEEF9" },
-        { id: "_giant-four-armed-gargoyle", color: "#555554" },
+        { id: "_giant-four-armed-gargoyle", color: "#02ffff", variant: "" },
+        { id: "_giant-four-armed-gargoyle", color: "#77420d", variant: "" },
+        { id: "_giant-four-armed-gargoyle", color: "#5c5c5c", variant: "" },
+        { id: "_giant-four-armed-gargoyle", color: "#ff7200", variant: "" },
       ],
     },
     youtubeId: "2nmn1AkRsbE",
@@ -1937,24 +1937,6 @@ export const encounters: Encounter[] = [
       "Sphère aimantée : Fleches désavantage, attire personnages en armur et coince les armes qui le frapent.",
     ],
     youtubeId: "8P2gQlpGso0",
-  },
-  {
-    name: "Gardiennes gargouilles",
-    id: 245,
-    scenario: "La tombe de l'annihilation",
-    location: {
-      name: "Tombeau des neuf dieux",
-      mapMarker: "T45",
-    },
-    ennemies: {
-      "1": [
-        { id: "_giant-four-armed-gargoyle", color: "#02ffff", variant: "" },
-        { id: "_giant-four-armed-gargoyle", color: "#77420d", variant: "" },
-        { id: "_giant-four-armed-gargoyle", color: "#5c5c5c", variant: "" },
-        { id: "_giant-four-armed-gargoyle", color: "#ff7200", variant: "" },
-      ],
-    },
-    youtubeId: "",
   },
   {
     name: "Tombe de Shagambi",
