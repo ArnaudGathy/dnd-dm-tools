@@ -6,6 +6,7 @@ import { useCharacterTracker, type CharacterTracking } from "@/hooks/useCharacte
 import { Button } from "@/components/ui/button";
 import { Heart, RotateCcw, Skull } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getEffectiveMaxHP } from "@/utils/stats/hp";
 
 type DeathStatus = "dying" | "stable" | "dead";
 
@@ -55,31 +56,55 @@ function Segment({
 }
 
 export default function DeathList({ hideWhenIdle = false }: { hideWhenIdle?: boolean }) {
-  const { charactersData, setCharactersData } = useCharacterTracker();
+  const { charactersData, isLoaded, setCharactersData } = useCharacterTracker();
 
   const group = useGroupFromCampaign();
 
+  // Seed the Firebase "character" node with the party at their real HP (the server actions
+  // only update entries that already exist, they never add one). Wait for the first snapshot
+  // rather than bailing on null: an emptied node also reads as null and would never be
+  // re-seeded, leaving /tracker/character blank for every combat.
   useEffect(() => {
-    if (!group.length || charactersData === null) return;
+    if (!group.length || !isLoaded) return;
 
-    const existing = charactersData.filter((c) => c != null);
+    const existing = (charactersData ?? []).filter((c) => c != null);
+    const toTracking = (char: (typeof group)[number]) => ({
+      currentHP: char.currentHP,
+      currentTempHP: char.currentTempHP,
+      maximumHP: getEffectiveMaxHP(char),
+    });
+
+    // A max of 0 marks an entry seeded before real HP were known (placeholders): refresh
+    // its HP from the DB. Live entries are left alone — `group` is fetched once and would
+    // revert HP changes synced since.
+    let hasRepaired = false;
+    const repaired = existing.map((tracked) => {
+      const char = group.find(({ name }) => name === tracked.characterName);
+      if (!char || tracked.maximumHP > 0) {
+        return tracked;
+      }
+      const hp = toTracking(char);
+      if (hp.maximumHP === tracked.maximumHP && hp.currentHP === tracked.currentHP) {
+        return tracked;
+      }
+      hasRepaired = true;
+      return { ...tracked, ...hp };
+    });
 
     const missing = group.filter((char) => !existing.some((c) => c.characterName === char.name));
 
-    if (missing.length > 0) {
+    if (hasRepaired || missing.length > 0) {
       setCharactersData([
-        ...existing,
+        ...repaired,
         ...missing.map((char) => ({
           characterName: char.name,
           success: 0,
           failure: 0,
-          currentHP: 0,
-          currentTempHP: 0,
-          maximumHP: 0,
+          ...toTracking(char),
         })),
       ]);
     }
-  }, [group, charactersData, setCharactersData]);
+  }, [group, charactersData, isLoaded, setCharactersData]);
 
   // Clear death tracking once a character recovers (HP back above 0), so the
   // next time they drop to 0 they start a fresh death-save situation.

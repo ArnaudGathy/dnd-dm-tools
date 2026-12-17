@@ -4294,7 +4294,8 @@ export const localCreatures: Record<string, Creature> = {
       },
       {
         name: "Invisibilité",
-        description: "Première série d'attaques avec avantage avant de se dévoiler",
+        description:
+          "Désavantage aux attaques subies. Nécessite d'être localisé. Avantage initiative et jets d'attaque.",
       },
     ],
     actions: [
@@ -4306,7 +4307,7 @@ export const localCreatures: Record<string, Creature> = {
         hit: "13 (3d6 + 3) dégâts perçants.",
       },
       {
-        name: "3x Rayons oculaires",
+        name: "4x Rayons oculaires",
         description: "Cible visible à 24 cases, 1d10 (relancer si déjà utilisé ce tour)",
       },
       {
@@ -4325,7 +4326,7 @@ export const localCreatures: Record<string, Creature> = {
       {
         name: "4. Lenteur",
         description:
-          "JdS CON 18 (moitié) 4d8 nécrotiques ; jusqu'à la fin de son prochain tour vitesse /2, pas de réaction, action OU action bonus.",
+          "JdS CON 16 (moitié) 4d8 nécrotiques ; jusqu'à la fin de son prochain tour vitesse /2, pas de réaction, action OU action bonus.",
       },
       {
         name: "5. Affaiblissement",
@@ -4366,11 +4367,11 @@ export const localCreatures: Record<string, Creature> = {
     legendaryActions: [
       {
         name: "Croquer",
-        description: "3x morsure",
+        description: "2x morsure",
       },
       {
         name: "Regard",
-        description: "4x rayons oculaires",
+        description: "1x rayons oculaires",
       },
     ],
     legendaryActionsSlots: "3",

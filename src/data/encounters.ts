@@ -1933,6 +1933,7 @@ export const encounters: Encounter[] = [
       ],
     },
     informations: [
+      "Les rayons peuvent toucher les joueurs KO !",
       "Sol glissant : JdS DEX 10à chaque déplacement ou au sol",
       "Sphère aimantée : Fleches désavantage, attire personnages en armur et coince les armes qui le frapent.",
     ],
