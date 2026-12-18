@@ -9,6 +9,7 @@ import AddMagicItem from "@/app/(with-nav)/characters/[id]/(sheet)/(forms)/AddMa
 import CombatRelevanceToggle from "@/app/(with-nav)/characters/[id]/(sheet)/(forms)/CombatRelevanceToggle";
 import { setInventoryItemCombatRelevance } from "@/lib/actions/InventoryItems";
 import { setMagicItemCombatRelevance } from "@/lib/actions/MagicItems";
+import SpendChargeButton from "@/app/(with-nav)/characters/[id]/(sheet)/(forms)/SpendChargeButton";
 
 const rowClassName =
   "grid cursor-pointer grid-cols-[1fr_auto] items-baseline gap-x-2 rounded-md px-2 py-1.5 text-left hover:bg-white/5";
@@ -48,24 +49,30 @@ export default function CombatItemsPanel({ character }: { character: CharacterBy
               >
                 {magicItem.name}
               </span>
-              <div className="flex shrink-0 items-center gap-1.5 self-center">
-                {magicItem.charges && (
-                  <span className="flex items-center gap-0.5 text-sm tabular-nums text-indigo-400">
+              <CombatRelevanceToggle
+                className="self-center"
+                isCombatRelevant
+                toggleAction={async (isCombatRelevant) => {
+                  await setMagicItemCombatRelevance({
+                    itemId: magicItem.id,
+                    characterId: character.id,
+                    isCombatRelevant,
+                  });
+                }}
+              />
+              {magicItem.charges && (
+                <div className="col-start-1 my-1 flex items-center gap-2 text-sm tabular-nums text-indigo-400">
+                  <span className="flex items-center gap-1">
                     <Zap className="size-3.5" />
                     {magicItem.charges}
                   </span>
-                )}
-                <CombatRelevanceToggle
-                  isCombatRelevant
-                  toggleAction={async (isCombatRelevant) => {
-                    await setMagicItemCombatRelevance({
-                      itemId: magicItem.id,
-                      characterId: character.id,
-                      isCombatRelevant,
-                    });
-                  }}
-                />
-              </div>
+                  <SpendChargeButton
+                    itemId={magicItem.id}
+                    characterId={character.id}
+                    charges={magicItem.charges}
+                  />
+                </div>
+              )}
               {magicItem.description && (
                 <span className="col-start-1 whitespace-pre-wrap text-sm leading-snug text-muted-foreground">
                   {magicItem.description}

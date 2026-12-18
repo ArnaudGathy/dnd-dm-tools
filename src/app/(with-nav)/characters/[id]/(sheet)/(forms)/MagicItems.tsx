@@ -13,6 +13,7 @@ import StatBreakdown, {
 import { weaponChipClassName } from "@/app/(with-nav)/characters/[id]/(sheet)/(combat)/WeaponCard";
 import CombatRelevanceToggle from "@/app/(with-nav)/characters/[id]/(sheet)/(forms)/CombatRelevanceToggle";
 import { setMagicItemCombatRelevance } from "@/lib/actions/MagicItems";
+import SpendChargeButton from "@/app/(with-nav)/characters/[id]/(sheet)/(forms)/SpendChargeButton";
 
 const MAX_ATTUNED_ITEMS = 3;
 
@@ -133,9 +134,16 @@ export default function MagicItems({ character }: { character: CharacterById }) 
                   </span>
                 )}
                 {magicItem.charges && (
-                  <span className={weaponChipClassName}>
-                    <Zap className="size-3.5 text-indigo-400" />
-                    <span className="text-indigo-400">{magicItem.charges}</span>
+                  <span className="flex items-center gap-1.5">
+                    <span className={weaponChipClassName}>
+                      <Zap className="size-3.5 text-indigo-400" />
+                      <span className="tabular-nums text-indigo-400">{magicItem.charges}</span>
+                    </span>
+                    <SpendChargeButton
+                      itemId={magicItem.id}
+                      characterId={character.id}
+                      charges={magicItem.charges}
+                    />
                   </span>
                 )}
               </div>

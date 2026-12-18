@@ -4,6 +4,7 @@ import "server-only";
 import prisma from "@/lib/prisma";
 import { backendMagicItemSchema, MagicItemFormSchema } from "@/app/(with-nav)/characters/add/utils";
 import { revalidatePath } from "next/cache";
+import { parseChargeCount, spendOneCharge } from "@/lib/magicItemCharges";
 
 export const addMagicItem = async (
   data: MagicItemFormSchema,
@@ -112,4 +113,35 @@ export const setMagicItemCombatRelevance = async ({
   });
 
   revalidatePath(`/characters/${characterId}`);
+};
+
+/** Quick "-1 charge" from the item summaries. Computed from the stored value
+ *  (not the client's copy) so rapid taps can't resurrect spent charges. */
+export const spendMagicItemCharge = async ({
+  itemId,
+  characterId,
+}: {
+  itemId: number;
+  characterId: number;
+}) => {
+  const item = await prisma.magicItem.findUnique({
+    where: { id: itemId },
+    select: { charges: true },
+  });
+
+  const count = parseChargeCount(item?.charges);
+  if (!item?.charges || count === null) {
+    return { error: "Cet objet n'a pas de charges." };
+  }
+  if (count === 0) {
+    return { error: "Plus aucune charge disponible." };
+  }
+
+  await prisma.magicItem.update({
+    where: { id: itemId },
+    data: { charges: spendOneCharge(item.charges) },
+  });
+
+  revalidatePath(`/characters/${characterId}`);
+  return { error: "" };
 };
